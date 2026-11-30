@@ -1,7 +1,7 @@
 ---
 title: "Príjmová nerovnosť a sociálne výdavky v krajinách EÚ-27"
 subtitle: "Kuznetsova hypotéza, vplyv sociálnych výdavkov a predikcia Giniho koeficientu"
-author: "Nella Beňušková & Katarína Mitterová        lol"
+author: "Nella Beňušková & Katarína Mitterová"
 date: today
 date-format: "D. M. YYYY"
 lang: sk
@@ -35,13 +35,14 @@ theme_set(theme_minimal(base_size = 12))
 fmt <- function(x, d = 1) format(round(x, d), nsmall = d, decimal.mark = ",", trim = TRUE)
 ```
 
-# Otázka a teoretické východiská 
+# Otázka a teoretické východiská
 
 *TODO (krok 1): doplniť. Obsah tejto časti podľa zadania:*
 
 ## Komu analýza slúži
 
-*TODO: používateľ analýzy (návrh: Ministerstvo financií SR) a prečo ho téma zaujíma.*
+*TODO: používateľ analýzy (návrh: Ministerstvo financií SR) a prečo ho
+téma zaujíma.*
 
 ## Hlavná otázka
 
@@ -49,11 +50,13 @@ fmt <- function(x, d = 1) format(round(x, d), nsmall = d, decimal.mark = ",", tr
 
 ## Teoretické východiská
 
-*TODO: Kuznetsova krivka, redistribúcia cez sociálny štát, trh práce. Stručné vysvetlenie každej teórie a zdroj.*
+*TODO: Kuznetsova krivka, redistribúcia cez sociálny štát, trh práce.
+Stručné vysvetlenie každej teórie a zdroj.*
 
 ## Hypotézy
 
-*TODO: 2–3 overiteľné hypotézy (tabuľka: označenie, hypotéza, ako ju overíme).*
+*TODO: 2–3 overiteľné hypotézy (tabuľka: označenie, hypotéza, ako ju
+overíme).*
 
 # Dáta z API
 
@@ -70,7 +73,7 @@ meta <- read_csv(file.path("data", "metadata.csv"), show_col_types = FALSE)
 knitr::kable(meta)
 ```
 
-## Popis premenných 
+## Popis premenných
 
 *TODO: tabuľka premenná, význam, jednotka, zdroj (kód).*
 
@@ -88,7 +91,7 @@ wb   <- read_csv(file.path("data", "worldbank_indikatory.csv"), show_col_types =
 
 ## Kód skriptu na stiahnutie dát
 
-```{.r}
+``` r
 {{< include 01_stiahnutie_dat.R >}}
 ```
 
@@ -106,7 +109,8 @@ wb   <- read_csv(file.path("data", "worldbank_indikatory.csv"), show_col_types =
 
 ## Kontrola kľúčov pred spojením a po ňom
 
-*TODO: anti_join pred spojením (Grécko EL vs. GR), zjednotenie kódov, kontrola po spojení.*
+*TODO: anti_join pred spojením (Grécko EL vs. GR), zjednotenie kódov,
+kontrola po spojení.*
 
 ```{r}
 #| label: spojenie
@@ -116,13 +120,15 @@ wb   <- read_csv(file.path("data", "worldbank_indikatory.csv"), show_col_types =
 # TODO (krok 3): zjednotiť kľúč geo, spojiť gini + soc + wb cez geo a rok -> objekt `panel`
 ```
 
-## Nezvyčajné hodnoty -K 
+## Nezvyčajné hodnoty -K
 
-*TODO: odľahlé hodnoty (napr. Írsko, Luxembursko) a rozhodnutie, čo s nimi.*
+*TODO: odľahlé hodnoty (napr. Írsko, Luxembursko) a rozhodnutie, čo s
+nimi.*
 
 # Prieskumná analýza dát (EDA)
 
-*TODO (krok 4): aspoň 5 grafov v ggplot2, každý s nadpisom, popiskami osí s jednotkami a aspoň jednou vetou zistenia.*
+*TODO (krok 4): aspoň 5 grafov v ggplot2, každý s nadpisom, popiskami
+osí s jednotkami a aspoň jednou vetou zistenia.*
 
 ## Rozdelenie Giniho koeficientu
 
@@ -146,7 +152,8 @@ wb   <- read_csv(file.path("data", "worldbank_indikatory.csv"), show_col_types =
 
 ## Závery z EDA pre výber modelu
 
-*TODO: čo z EDA vyplýva pre voľbu modelov (rozdelenie vzorky, transformácie, regularizácia).*
+*TODO: čo z EDA vyplýva pre voľbu modelov (rozdelenie vzorky,
+transformácie, regularizácia).*
 
 # Modely a predikcia
 
@@ -177,7 +184,8 @@ wb   <- read_csv(file.path("data", "worldbank_indikatory.csv"), show_col_types =
 
 ## Naivný základ - N
 
-*TODO: priemer z trénovacej vzorky (a prípadne posledná hodnota krajiny).*
+*TODO: priemer z trénovacej vzorky (a prípadne posledná hodnota
+krajiny).*
 
 ## Lineárna regresia
 
@@ -196,7 +204,8 @@ wb   <- read_csv(file.path("data", "worldbank_indikatory.csv"), show_col_types =
 
 ## Porovnanie modelov na testovacej vzorke
 
-*TODO: tabuľka metrík všetkých modelov + graf skutočných vs. predikovaných hodnôt. Uložiť výsledky do `data/` (.rds) pre dashboard.*
+*TODO: tabuľka metrík všetkých modelov + graf skutočných vs.
+predikovaných hodnôt. Uložiť výsledky do `data/` (.rds) pre dashboard.*
 
 ## Overenie hypotéz o vzťahoch
 
