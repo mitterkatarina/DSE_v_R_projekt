@@ -1,7 +1,7 @@
 ---
 title: "Príjmová nerovnosť a sociálne výdavky v krajinách EÚ-27"
 subtitle: "Kuznetsova hypotéza, vplyv sociálnych výdavkov a predikcia Giniho koeficientu"
-author: "Nella Beňušková & Katarína Mitterová"
+author: "Nella Beňušková & Katarína Mitterová        lol"
 date: today
 date-format: "D. M. YYYY"
 lang: sk
@@ -35,7 +35,7 @@ theme_set(theme_minimal(base_size = 12))
 fmt <- function(x, d = 1) format(round(x, d), nsmall = d, decimal.mark = ",", trim = TRUE)
 ```
 
-# Otázka a teoretické východiská
+# Otázka a teoretické východiská 
 
 *TODO (krok 1): doplniť. Obsah tejto časti podľa zadania:*
 
@@ -70,7 +70,7 @@ meta <- read_csv(file.path("data", "metadata.csv"), show_col_types = FALSE)
 knitr::kable(meta)
 ```
 
-## Popis premenných
+## Popis premenných 
 
 *TODO: tabuľka premenná, význam, jednotka, zdroj (kód).*
 
@@ -116,7 +116,7 @@ wb   <- read_csv(file.path("data", "worldbank_indikatory.csv"), show_col_types =
 # TODO (krok 3): zjednotiť kľúč geo, spojiť gini + soc + wb cez geo a rok -> objekt `panel`
 ```
 
-## Nezvyčajné hodnoty
+## Nezvyčajné hodnoty -K 
 
 *TODO: odľahlé hodnoty (napr. Írsko, Luxembursko) a rozhodnutie, čo s nimi.*
 
@@ -175,7 +175,7 @@ wb   <- read_csv(file.path("data", "worldbank_indikatory.csv"), show_col_types =
 # TODO (krok 5): recipe() + step_*(), linear_reg() s engine "lm" a "glmnet"
 ```
 
-## Naivný základ
+## Naivný základ - N
 
 *TODO: priemer z trénovacej vzorky (a prípadne posledná hodnota krajiny).*
 
@@ -225,24 +225,3 @@ wb   <- read_csv(file.path("data", "worldbank_indikatory.csv"), show_col_types =
 ## Obmedzenia analýzy
 
 *TODO.*
-
-# Rozdelenie práce
-
-::: {.callout-warning title="DOPLŇTE pred odovzdaním"}
-Vyplňte skutočné rozdelenie práce a počet commitov (zistíte príkazom `git shortlog -sn`).
-:::
-
-| Člen | Vedie časti | Podieľa sa na | Commity (počet) |
-| --- | --- | --- | --- |
-| Meno Priezvisko 1 | … | … | … |
-| Meno Priezvisko 2 | … | … | … |
-
-# Git
-
-::: {.callout-warning title="DOPLŇTE pred odovzdaním"}
-Vložte výstup príkazu `git log --oneline` spusteného v termináli tesne pred odovzdaním (ako text, bez spúšťania). Aspoň 10 commitov, z toho aspoň 4 od každého člena.
-:::
-
-```
-(sem vložte výstup príkazu: git log --oneline)
-```
