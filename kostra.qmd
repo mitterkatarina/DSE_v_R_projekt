@@ -1,0 +1,248 @@
+---
+title: "Príjmová nerovnosť a sociálne výdavky v krajinách EÚ-27"
+subtitle: "Kuznetsova hypotéza, vplyv sociálnych výdavkov a predikcia Giniho koeficientu"
+author: "Meno Priezvisko 1, Meno Priezvisko 2"
+date: today
+date-format: "D. M. YYYY"
+lang: sk
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-expand: true
+    number-sections: true
+    code-fold: true
+    code-summary: "Kód"
+    theme: cosmo
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| code-summary: "Balíky a pomocné nastavenia"
+
+# balíky sa v dokumente len načítavajú (inštalácia sa robí mimo dokumentu)
+library(tidyverse)    # dplyr, ggplot2, readr, tidyr ...
+library(tidymodels)   # rsample, recipes, parsnip, workflows, tune, yardstick
+library(glmnet)       # engine pre ridge / LASSO / elastic net
+
+# jednotný vzhľad grafov
+theme_set(theme_minimal(base_size = 12))
+
+# formátovanie čísel s desatinnou čiarkou (pre texty)
+fmt <- function(x, d = 1) format(round(x, d), nsmall = d, decimal.mark = ",", trim = TRUE)
+```
+
+# Otázka a teoretické východiská
+
+*TODO (krok 1): doplniť. Obsah tejto časti podľa zadania:*
+
+## Komu analýza slúži
+
+*TODO: používateľ analýzy (návrh: Ministerstvo financií SR) a prečo ho téma zaujíma.*
+
+## Hlavná otázka
+
+*TODO: jedna hlavná otázka.*
+
+## Teoretické východiská
+
+*TODO: Kuznetsova krivka, redistribúcia cez sociálny štát, trh práce. Stručné vysvetlenie každej teórie a zdroj.*
+
+## Hypotézy
+
+*TODO: 2–3 overiteľné hypotézy (tabuľka: označenie, hypotéza, ako ju overíme).*
+
+# Dáta z API
+
+*TODO (krok 2).*
+
+## Zdroje a dátum stiahnutia
+
+```{r}
+#| label: metadata
+#| code-summary: "Metadáta o stiahnutí"
+
+# metadáta, ktoré uložil skript na stiahnutie dát (zdroj, kód, dátum)
+meta <- read_csv(file.path("data", "metadata.csv"), show_col_types = FALSE)
+knitr::kable(meta)
+```
+
+## Popis premenných
+
+*TODO: tabuľka premenná, význam, jednotka, zdroj (kód).*
+
+## Načítanie dát
+
+```{r}
+#| label: nacitanie
+#| code-summary: "Načítanie troch datasetov zo snímky"
+
+# tri datasety zo snímky; file.path() zaručí relatívnu cestu
+gini <- read_csv(file.path("data", "eurostat_gini.csv"), show_col_types = FALSE)
+soc  <- read_csv(file.path("data", "eurostat_socialne_vydavky.csv"), show_col_types = FALSE)
+wb   <- read_csv(file.path("data", "worldbank_indikatory.csv"), show_col_types = FALSE)
+```
+
+## Kód skriptu na stiahnutie dát
+
+```{.r}
+{{< include 01_stiahnutie_dat.R >}}
+```
+
+# Upratanie
+
+*TODO (krok 3).*
+
+## Typy stĺpcov
+
+*TODO.*
+
+## Chýbajúce hodnoty
+
+*TODO: koľko, kde, prečo, čo s nimi.*
+
+## Kontrola kľúčov pred spojením a po ňom
+
+*TODO: anti_join pred spojením (Grécko EL vs. GR), zjednotenie kódov, kontrola po spojení.*
+
+```{r}
+#| label: spojenie
+#| eval: false
+#| code-summary: "Spojenie datasetov do panelu"
+
+# TODO (krok 3): zjednotiť kľúč geo, spojiť gini + soc + wb cez geo a rok -> objekt `panel`
+```
+
+## Nezvyčajné hodnoty
+
+*TODO: odľahlé hodnoty (napr. Írsko, Luxembursko) a rozhodnutie, čo s nimi.*
+
+# Prieskumná analýza dát (EDA)
+
+*TODO (krok 4): aspoň 5 grafov v ggplot2, každý s nadpisom, popiskami osí s jednotkami a aspoň jednou vetou zistenia.*
+
+## Rozdelenie Giniho koeficientu
+
+*TODO: graf 1 + veta zistenia.*
+
+## Rozdiely medzi krajinami
+
+*TODO: graf 2 + veta zistenia.*
+
+## Sociálne výdavky a nerovnosť
+
+*TODO: graf 3 + veta zistenia.*
+
+## Príjem na obyvateľa a nerovnosť
+
+*TODO: graf 4 + veta zistenia.*
+
+## Vývoj v čase
+
+*TODO: graf 5 + veta zistenia.*
+
+## Závery z EDA pre výber modelu
+
+*TODO: čo z EDA vyplýva pre voľbu modelov (rozdelenie vzorky, transformácie, regularizácia).*
+
+# Modely a predikcia
+
+*TODO (krok 5).*
+
+## Rozdelenie na trénovaciu a testovaciu vzorku
+
+*TODO: zdôvodnenie rozdelenia a vopred zvolená metrika (RMSE / MAE).*
+
+```{r}
+#| label: rozdelenie
+#| eval: false
+#| code-summary: "Rozdelenie vzorky a zloženia krížovej validácie"
+
+# TODO (krok 5): set.seed(2026), initial_split() alebo initial_time_split(),
+#                training(), testing(), vfold_cv(v = 10)
+```
+
+## Recept a špecifikácie modelov
+
+```{r}
+#| label: recept
+#| eval: false
+#| code-summary: "Recept a špecifikácie modelov"
+
+# TODO (krok 5): recipe() + step_*(), linear_reg() s engine "lm" a "glmnet"
+```
+
+## Naivný základ
+
+*TODO: priemer z trénovacej vzorky (a prípadne posledná hodnota krajiny).*
+
+## Lineárna regresia
+
+*TODO.*
+
+## Regularizovaný model (LASSO / ridge / elastic net)
+
+```{r}
+#| label: ladenie
+#| eval: false
+#| code-summary: "Ladenie penalizácie krížovou validáciou"
+
+# TODO (krok 5): workflow(), tune_grid(), select_best() / select_by_one_std_err(),
+#                finalize_workflow(), last_fit()
+```
+
+## Porovnanie modelov na testovacej vzorke
+
+*TODO: tabuľka metrík všetkých modelov + graf skutočných vs. predikovaných hodnôt. Uložiť výsledky do `data/` (.rds) pre dashboard.*
+
+## Overenie hypotéz o vzťahoch
+
+*TODO: regresia na celej vzorke na overenie H1 a H2.*
+
+# Interpretácia a odporúčanie
+
+*TODO (krok 6).*
+
+## Odpoveď na hlavnú otázku
+
+*TODO.*
+
+## Overenie hypotéz
+
+*TODO: pre každú hypotézu: potvrdená / nepotvrdená a prečo.*
+
+## Prognostická schopnosť
+
+*TODO: ako dobre modely predpovedajú oproti naivnému základu.*
+
+## Odporúčanie pre používateľa
+
+*TODO: jedno konkrétne odporúčanie.*
+
+## Obmedzenia analýzy
+
+*TODO.*
+
+# Rozdelenie práce
+
+::: {.callout-warning title="DOPLŇTE pred odovzdaním"}
+Vyplňte skutočné rozdelenie práce a počet commitov (zistíte príkazom `git shortlog -sn`).
+:::
+
+| Člen | Vedie časti | Podieľa sa na | Commity (počet) |
+| --- | --- | --- | --- |
+| Meno Priezvisko 1 | … | … | … |
+| Meno Priezvisko 2 | … | … | … |
+
+# Git
+
+::: {.callout-warning title="DOPLŇTE pred odovzdaním"}
+Vložte výstup príkazu `git log --oneline` spusteného v termináli tesne pred odovzdaním (ako text, bez spúšťania). Aspoň 10 commitov, z toho aspoň 4 od každého člena.
+:::
+
+```
+(sem vložte výstup príkazu: git log --oneline)
+```

@@ -1,0 +1,4 @@
+subor,zdroj,kod,obdobie,datum_stiahnutia
+eurostat_gini.csv,Eurostat API,ilc_di12,2010-2024,2026-11-25
+eurostat_socialne_vydavky.csv,Eurostat API,gov_10a_exp,2010-2024,2026-11-25
+worldbank_indikatory.csv,World Bank API,"NY.GDP.PCAP.PP.KD, NY.GDP.MKTP.KD.ZG, SL.UEM.TOTL.ZS, NE.TRD.GNFS.ZS, SP.POP.65UP.TO.ZS",2010-2024,2026-11-25
