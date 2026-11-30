@@ -1,7 +1,7 @@
 ---
 title: "Príjmová nerovnosť a sociálne výdavky v krajinách EÚ-27"
 subtitle: "Kuznetsova hypotéza, vplyv sociálnych výdavkov a predikcia Giniho koeficientu"
-author: "Meno Priezvisko 1, Meno Priezvisko 2"
+author: "Nella Beňušková & Katarína Mitterová"
 date: today
 date-format: "D. M. YYYY"
 lang: sk
@@ -21,7 +21,7 @@ execute:
 
 ```{r}
 #| label: setup
-#| code-summary: "Balíky a pomocné nastavenia"
+#| code-summary: "Balíky a pomocné nastavenia "
 
 # balíky sa v dokumente len načítavajú (inštalácia sa robí mimo dokumentu)
 library(tidyverse)    # dplyr, ggplot2, readr, tidyr ...
