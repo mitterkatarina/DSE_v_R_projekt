@@ -1,5 +1,5 @@
 ---
-title: "Príjmová nerovnosť a sociálne výdavky v krajinách EÚ-27"
+title: "Príjmová nerovnosť a sociálne výdavky v krajinách EÚ-27 (2010 - 2024)"
 subtitle: "Kuznetsova hypotéza, vplyv sociálnych výdavkov a predikcia Giniho koeficientu"
 author: "Nella Beňušková & Katarína Mitterová"
 date: today
@@ -21,12 +21,18 @@ execute:
 
 ```{r}
 #| label: setup
-#| code-summary: "Balíky a pomocné nastavenia "
+#| message: false
+#| warning: false
+#| code-summary: Balíky a pomocné nastavenia
 
 # balíky sa v dokumente len načítavajú (inštalácia sa robí mimo dokumentu)
 library(tidyverse)    # dplyr, ggplot2, readr, tidyr ...
-library(tidymodels)   # rsample, recipes, parsnip, workflows, tune, yardstick
+library(tidymodels)   # rsample, recipes, parsnip, workflows, tune, dials, yardstick, broom
 library(glmnet)       # engine pre ridge / LASSO / elastic net
+
+library(eurostat)
+library(worldbank)
+library(DT)
 
 # jednotný vzhľad grafov
 theme_set(theme_minimal(base_size = 12))
@@ -51,24 +57,30 @@ investicie, nizsi hdp? a tak
 **Tvorcovia hospodárskej a sociálnej politiky na úrovni EÚ a členských
 štátov:** 
 
-- Európska komisia (najmä Generálne riaditeľstvo pre zamestnanosť,
-  sociálne záležitosti a začlenenie – DG EMPL v rámci procesu Európskeho
-  semestra),
+- **Európska komisia**, najmä Generálne riaditeľstvo pre zamestnanosť,
+  sociálne záležitosti a začlenenie (DG EMPL), Výbor pre zamestnanosť a
+  sociálne veci; v rámci procesu Európskeho semestra (každoročný proces
+  koordinácie, zosúladenia hospodárskych, rozpočtových, sociálnych
+  politík a politík zamestnanosti v členských štátoch s dohodnutými
+  pravidlami na úrovni EÚ
+  (<https://www.consilium.europa.eu/sk/policies/european-semester/>)),
 
-- Ministerstvá financií, práce a sociálnych vecí v krajinách EÚ-27;
+- **Ministerstvá financií, práce a sociálnych vecí** v krajinách EÚ-27;
   výsledky im umožňujú vyhodnotiť, do akej miery samotný ekonomický rast
   znižuje príjmovú nerovnosť a aký dodatočný redistribučný efekt
   prinášajú verejné sociálne výdavky
+
+  - ake opatrenia treba zaradit, ak ma krajina zle vysledky
 
 ## Hlavná otázka
 
 > *Aký je vzťah medzi ekonomickou vyspelosťou (Kuznetsova hypotéza),
 > objemom a štruktúrou verejných sociálnych výdavkov a príjmovou
-> nerovnosťou (meranou Giniho koeficientom) v krajinách EÚ-27, a s akou
+> nerovnosťou (meranou Giniho indexom) v krajinách EÚ-27, a s akou
 > presnosťou je možné na základe daných ukazovateľov predikovať budúci
 > vývoj Giniho indexu?*
 
-*poznámka: pod Giniho indexom rozumieme Giniho príjmový index.*
+*poznámka: pod Giniho indexom rozumieme Giniho príjmový index*
 
 **Čiastkové výskumné otázky:**
 
@@ -80,36 +92,19 @@ investicie, nizsi hdp? a tak
     zložiek, ako sú dôchodky, rodinné dávky a podpora v nezamestnanosti)
     na znižovanie hodnoty Giniho indexu?
 
-3.  Zvyšuje zahrnutie indikátorov sociálnej ochrany a trhu práce
-    presnosť predikcie Giniho koeficientu v porovnaní s modelom
-    založeným výlučne na ekonomickej výkonnosti (HDP na obyvateľa)?
-
     - alebo intenzita vplyvov roznych zloziek socialnych vydavkov
       (dochodky, davky v nudzi, pridavky na deti atd) na hodnotu Giniho
       indexu
 
+3.  Zvyšuje zahrnutie indikátorov sociálnej ochrany a trhu práce
+    presnosť predikcie Giniho koeficientu v porovnaní s modelom
+    založeným výlučne na ekonomickej výkonnosti (HDP na obyvateľa)?
+
 ## Teoretické východiská
 
-Úvodná veta o Kuznetsovej hypotéze
-
-**Kuznetsova hypotéza** predpokladá, že vzťah medzi ekonomickým rastom
-krajiny (HDP per capita) a príjmovou nerovnosťou má tvar **obráteného
-písmena U (*inverted-U curve*)**;
-
-- v počiatočných fázach rozvoja ekonomiky a industrializácie dochádza k
-  štrukturálnej transformácii ekonomiky, nastáva presun pracovnej sily z
-  poľnohospodárstva do priemyslu a služieb), čo prehlbuje mzdové a
-  majetkové rozdiely – **príjmová nerovnosť rastie**,
-
-- po dosiahnutí určitej úrovne hospodárskeho rastu sa rozširuje prístup
-  ku vzdelaniu, zosilňuje sa tlak verejnosti na prerozdeľovanie,
-  vznikajú sociálne inštitúcie a klesá podiel nízkopríjmových sektorov,
-  **príjmová nerovnosť teda eventuálne začne klesať**.
-
-**Vplyv príjmovej nerovnosti na hospodársky rast**
-
-Podľa OECD (Cingano, 2014) môže výraznejšia príjmová nerovnosť
-**znížiť** ekonomický rast, ak:
+Vplyv príjmovej nerovnosti na hospodársky rast. Podľa OECD (Cingano,
+2014) môže výraznejšia príjmová nerovnosť **znížiť** ekonomický rast,
+ak:
 
 - sú nižšie investície kvôli nespokojnosti spoločnosti s príjmovými
   rozdielmi ()
@@ -124,7 +119,6 @@ ak:
 
 - výrazná nerovnosť motivuje ľudí pracovať, investovať s cieľom využiť
   vysokú mieru výnosnosti
-
 - vyššia nerovnosť podporuje celkové úspory, tým aj akumuláciu kapitálu,
   keďže bohatí majú nižší sklon ku spotrebe
 
@@ -143,10 +137,55 @@ Príjmovú nerovnosť možno chápať hneď z niekoľkých pohľadov:
 - rozdiely v príjmoch na základe pohlavia, týkajúce sa najmä odmien za
   prácu (Gender Pay Gap).
 
-:::: {style="background-color:\"#0000"}
+- rozdiel vo vyske socialnych davok, rozne skupiny (aj to je prijem),
+  rozne situacie (pozostali, invalidi a tak)
+
+Úvodná veta o Kuznetsovej hypotéze - preco sme sa rozhodli ju skumat.
+**Kuznetsova hypotéza** predpokladá, že vzťah medzi ekonomickým rastom
+krajiny (HDP per capita) a príjmovou nerovnosťou má tvar **obráteného
+písmena U (*inverted-U curve*)**;
+
+- v počiatočných fázach rozvoja ekonomiky a industrializácie dochádza k
+  štrukturálnej transformácii ekonomiky, nastáva presun pracovnej sily z
+  poľnohospodárstva do priemyslu a služieb), čo prehlbuje mzdové a
+  majetkové rozdiely – **príjmová nerovnosť rastie**,
+
+- po dosiahnutí určitej úrovne hospodárskeho rastu sa rozširuje prístup
+  ku vzdelaniu, zosilňuje sa tlak verejnosti na prerozdeľovanie,
+  vznikajú sociálne inštitúcie a klesá podiel nízkopríjmových sektorov,
+  **príjmová nerovnosť teda eventuálne začne klesať**.
+
+*Grafik pekny sem cca pre ilustraciu Kuznetsa*
+
+Model ktory skumame, zostavili sme ho na zaklade... Najdi ako pouzivali
+rates v modeloch, nechat to v percentach neviem uprimne ci sa mi paci
+
+$$
+Gini_{it} = \beta_0\ +\ \beta_1 \ln( HDP\ p.c.)_{it}\ + \beta_2\ [\ln(HDP\ p.c.)_{it}]^2\ + X'_{it}\gamma\ + \epsilon_{it}
+$$
+
+kde:
+
+- Gini je Giniho príjmový index
+- HDP p. c. je hrubý domáci produkt na obyvateľa
+- $X'$ je vektor hodnôt kontrolných premenných (sociálne výdavky,
+  nezamestnanosť a vzdelanie) (SE - social expenditure, U -
+  unemployment, EDU - vzdelanie)
+
+$$
+X'_{it} \gamma = \gamma_1\ SE_{it} + \gamma_2\ U_{it} + \gamma_3\ EDU_{it}
+$$
+
+::::: {style="background-color:\"#0000"}
 ::: {style="border: 2px solid #278a75; padding: 12px; background-color: #c6f0e8;"}
 **interesantné články, z ktorých môžeme citovať interesantnosti v
 teoretickom úvode:**
+:::
+
+::: {style="border: 2px solid #278a75; padding: 12px; background-color: #c6f0e8;"}
+- Muszyńska, Joanna & Wędrowska, Ewa & Oczki, Jarosław. (2017). KUZNETS
+  HYPOTHESIS OF INCOME INEQUALITY: EMPIRICAL EVIDENCE FROM EU. (je tam
+  aj unemp)
 
 - Wealth inequality and economic growth: Evidence from the World
   Inequality Database,
@@ -166,20 +205,14 @@ y = economic growth (% zmena realneho HDP per capita)
 x1 = measure of educational attainment (average number of years of
 education received by people 25+)
 
-x2 = investment rate (= average annuak growth rate of gross fixed
+x2 = investment rate (= average annual growth rate of gross fixed
 capital formation, based on constant LCU, wb)
 
 x3 = trade openness (exports increase countries' GDP), je positive
 relationship medzi trade openness a economic inequality (economic?) (sum
 of exports and imports of goods and services measured as a share of GDP)
-</br>
-
-------------------------------------------------------------------------
-
-ekonomicky rast zavisi od kapitalu a pracovnej sily (cobb-douglas):
-ln(HDP) = beta0 + beta1 ln(K) + beta2 ln(L)
 :::
-::::
+:::::
 
 ## Hypotézy
 
@@ -188,38 +221,61 @@ overíme).*
 
 z poslednych dvoch vyberieme jedno, navrhujem druhu
 
-+-----------+-----------------------------+-----------------------------+
-| Označenie | Hypozéza                    | Overenie hypotézy           |
-+===========+=============================+=============================+
-| H1        | Platnosť Kuznetsovej        | ŠV koeficient $\beta_1 > 0$ |
-|           | hypotézy                    | pri premennej ln(HDP); ŠV   |
-|           |                             | koeficient $\beta_2 < 0$    |
-|           |                             | pri premennej               |
-|           |                             | \[ln(HDP)\]\^2              |
-+-----------+-----------------------------+-----------------------------+
-| H2        | vplyv zmeny podielu         | vyssi podiel soc vydavkov   |
-|           | sociálnych výdavkov na HDP  | na hdp vedie k nizsej       |
-|           | na hodnotu Giniho indexu    | prijmovej nerovnosti        |
-+-----------+-----------------------------+-----------------------------+
-| H3        | intenzita vplyvov roznych   | porovnanie hranicneho       |
-|           | socialnych vydavkov na      | efektu na 1% hdp            |
-|           | Giniho index                |                             |
-+-----------+-----------------------------+-----------------------------+
-| H3.2      | zvysenie predikcnej         | alternativny model ma       |
-|           | presnosti po zahrnuti       | nizsie RMSE a MAE a tak     |
-|           | objemu soc vydavkov a miery |                             |
-|           | nezamestnanosti             |                             |
-+-----------+-----------------------------+-----------------------------+
+model: Gini = ln HDP + ln hDP\^2 + SE + EDU + U
+
+alt modely: doplnenie vydavkov na zdravotnictvo, a dalsie co si
+vymyslime
+
++--------------+--------------------------+--------------------------+
+| Označenie    | Hypozéza                 | Overenie hypotézy        |
++==============+==========================+==========================+
+| $H_0^1$      | Platnosť Kuznetsovej     | ŠV koeficient            |
+|              | hypotézy                 | $\beta_1 > 0$ pri        |
+|              |                          | premennej ln(HDP); ŠV    |
+|              |                          | koeficient $\beta_2 < 0$ |
+|              |                          | pri premennej            |
+|              |                          | \[ln(HDP)\]\^2           |
++--------------+--------------------------+--------------------------+
+| $H_0^2$      | vplyv zmeny podielu      | vyssi podiel soc         |
+|              | sociálnych výdavkov na   | vydavkov na hdp vedie k  |
+|              | HDP na hodnotu Giniho    | nizsej prijmovej         |
+|              | indexu                   | nerovnosti, podla        |
+|              |                          | koeficientu              |
+|              | intenzita vplyvov        |                          |
+|              | roznych socialnych       | porovnanie hranicneho    |
+|              | vydavkov na Giniho index | efektu na 1% hdp         |
++--------------+--------------------------+--------------------------+
+| $H_0^3$      | zvysenie predikcnej      | alternativny model ma    |
+|              | presnosti po zahrnuti    | nizsie RMSE a MAE a tak  |
+|              | [(soc                    |                          |
+|              | vydavkov)]{.underline}   |                          |
+|              | miery nezamestnanosti    |                          |
++--------------+--------------------------+--------------------------+
+
+: Tabuľka x: Hypotézy
 
 # Dáta (Eurostat, World Bank)
 
-### Zdroje a dátum stiahnutia
+Zdrojmi použitých dát sú Eurostat a World Bank Group. obe institucie
+maju R packages na stiahnutie otvorenych dat (`eurostat` a `worldbank`,
+prípadne `wbwdi`). Datasety sa tusim daju vyhladavat podla klucovych
+slov, ku konkretnym datasetom sa dostaneme pomocu identifikacneho kodu
+(vieme ho najst pri datasetoch na strankach Eurostatu a WB).
 
-Zdrojmi použitých dát sú Eurostat a World Bank Group.
+Datum stiahnutia - podla exportu html dokumentu, inak ich stahuje podla
+spustenia dokumentu asi ne?
+
+Metodické poznámky:
+
+EU-SILC (The European Union Statistics on Income and Living
+Conditions) - štatistika EÚ o príjmoch a životných podmienkach. Kedy sa
+zacalo, niektore krajiny nabehli neskor... napr ktore...
 
 ```{r}
 #| label: metadata
 #| code-summary: "Metadáta o stiahnutí"
+
+# nejaky get metadata code z eurostat a wbgapi?
 
 # metadáta, ktoré uložil skript na stiahnutie dát (zdroj, kód, dátum)
 meta <- read_csv(file.path("data", "metadata.csv"), show_col_types = FALSE)
@@ -228,129 +284,479 @@ knitr::kable(meta)
 
 ## Popis premenných
 
-*TODO: tabuľka premenná, význam, jednotka, zdroj (kód).*
+#### Cieľová premenná
 
-význam by som mozno dala separatne do textu, nech tabulka nema 8km
+**Giniho príjmový index** je cieľovou premennou, ktorej hodnotu chceme
+predikovať. Je jedným z najčastejšie používaných indikatorov prijmovej
+nerovnosti. ***Doplniť jednoduchú metodiku výpočtu Giniho indexu (z čoho
+sa skladá income), aby bol jasný rozdiel medzi Ginim a IQSR***. Nadobúda
+hodnoty v intervale 0 až 100, kde:
 
-+----------------+------------------------+------------------------+----------+
-| Premenná       | Vybraný ukazovateľ     | Zdroj                  | Jednotka |
-+================+========================+========================+==========+
-| HDP (ekon      | HDP per capita, prip.  | World Bank - rozhodnut | uvidime  |
-| rast)          | jeho miera rastu -     | ktore; pripadne        |          |
-|                | checkk                 | absolutny hdp          |          |
-|                |                        |                        |          |
-|                |                        | miera rastu HDP        |          |
-|                |                        | `NY.GDP.MKTP.KD.ZG`,   |          |
-|                |                        |                        |          |
-|                |                        | miera rastu HDP p.c.   |          |
-|                |                        | `NY.GDP.PCAP.KD.ZG`    |          |
-+----------------+------------------------+------------------------+----------+
-| cielova        | Gini index             | Eurostat, `ilc_di12`   | \%       |
-| premenna       | disponibilneho prijmu  |                        |          |
-+----------------+------------------------+------------------------+----------+
-|                | Gini pred socialnymi   | Eurostat, hned pod tym | \%       |
-|                | transfermi             |                        |          |
-+----------------+------------------------+------------------------+----------+
-|                | vydavky na sociálnu    | Eurostat               |          |
-|                | ochranu (je tam aj     | `spr_exp_sum`,         |          |
-|                | struktura)             | `gov_10a_exp` (vybrat) |          |
-+----------------+------------------------+------------------------+----------+
-| nezamestnanost | miera nezamestnanosti  | Eurostat, `une_rt_a`   | \%       |
-|                |                        |                        |          |
-|                |                        | pripadne konkretne     |          |
-|                |                        | ukazovatele ILO (su aj |          |
-|                |                        | vo WB)                 |          |
-+----------------+------------------------+------------------------+----------+
-| pristup ku     | Podiel obyvatelstva s  | Eurostat,              | \%       |
-| vzdelaniu      | VS vzdelanim (15-64    | `edat_lfse_03`         |          |
-| (Kuznets)      | total)                 |                        |          |
-+----------------+------------------------+------------------------+----------+
-| doplnkova 1    | Miera rizika chudoby   | Eurostat, `ilc_li02`   | \%       |
-|                | (At-risk-of-poverty    |                        |          |
-|                | rate)                  |                        |          |
-+----------------+------------------------+------------------------+----------+
-| doplnkova 2    | Income quintile share  | Eurostat, `ilc_di11`   | \%       |
-|                | ratio (S80/S20)        |                        |          |
-|                |                        | bude asi MK s Ginim    |          |
-+----------------+------------------------+------------------------+----------+
-| doplnkova 3    | Rozdiel v mzdách podľa | Eurostat, `sdg_05_20`  |          |
-|                | pohlavia               |                        |          |
-+----------------+------------------------+------------------------+----------+
-| doplnkova 4    | bezne vydavky na       | World Bank,            |          |
-|                | zdravotnictvo (% z     | `SH.XPD.CHEX.GD.ZS`    |          |
-|                | HDP)                   |                        |          |
-+----------------+------------------------+------------------------+----------+
-|                |                        |                        |          |
-+----------------+------------------------+------------------------+----------+
+- 0 znamená absolútnu rovnosť, teda všetci majú rovnaký príjem,
+- 100 predstavuje absolútnu nerovnosť (všetok príjem pripadá na jedného
+  človeka).
 
-: Popis premenných
+Vplyv vyplácania sociálnych dávok a príspevkov možno sledovať na základe
+**Giniho príjmového indexu pred sociálnymi transfermi**. Eurostat ponuka
+dve moznosti GI pred socialnymi transfermi, my vyberame tu, kde su do
+prijmov zaradene aj dochodky (beru sa ako nahrada mzdy, nie socialna
+davka), nakolko GI pred vsetkymi socialnymi transfermi (vratane
+dochodkov) ma vyssie hodnoty z dovodu, ze penzisti v nom figuruju ako
+osoby s takmer nulovym prijmom. Gini original zahrna uplne vsetko -
+hodnota obsahuje vsetky vyplatene soc davky.
 
-Mzdy - Rodová nerovnosť (Gender Pay Gap in unadjusted form) sme vyhodili
-prec, lebo eurostat nema kompletne casove rady a hladanie/doplnanie
-chybajucich hodnot si vyzaduje ist krajinu po krajine a komplikovane
-vyhladavanie zdrojov pre celu EU27. Ilostat ma este slabsie pokrytie a
-World Bank takymto ukazovatelom nedisponuje.
+Alternatívne sa príjmová nerovnosť dá skúmať na základe ukazovateľov:
 
-## Načítanie dát
+- **Podiel celkového príjmu určitej časti populácie s najvyšším príjmom
+  a časti populácie s najnižším príjmom,** bežne sa využíva horný a
+  dolný kvintil, prípadne horných 10% (podla rozdelenia). Take iste ale
+  ine ako Gini
+
+- **Miera rizika chudoby** je podiel populácie s disponibilným príjmom
+  nižším ako stanovená hranica rizika chudoby, ktorou je 60% mediánu
+  národného ekvivalentného disponibilného príjmu (metodika Eurostatu).
+
+  - dovod: take iste ale ine ako Gini, max ich mozeme pouzit ako
+    alternativne zavisle premenne; pouziva sa aj rozsireny o ohrozenie
+    socialnym vylucenim *(At risk of poverty or Social Exclusion,
+    AROPE)*
+
+- **Nerovnosť v mzdách na základe pohlavia**, je to ale nerovnosť z
+  ineho pohladu a idk ci ma nejaky vyznamny suvis s hospodarskym radtom,
+  nedame to tam, lebo eurostat nema kompletne casove rady a
+  hladanie/doplnanie chybajucich hodnot si vyzaduje ist krajinu po
+  krajine a komplikovane vyhladavanie zdrojov pre celu EU27. Ilostat ma
+  este slabsie pokrytie a World Bank takymto ukazovatelom nedisponuje.
+
+  - dovod: takisto nesulad jednotiek, gender pay gap je rozdiel v mzdach
+    jednotlivcov, gini index sa pocita z prijmu celej domacnosti
+    (overit)
+
+#### Vysvetľujúce premenné
+
+Vychádzajúc z Kuznetsovej hypotézy (a dalsich, novsich clankov),
+ukazovateľom ekonomickej vyspelosti krajín v práci je **Hrubý domáci
+produkt na obyvateľa**. Kuznets a ďalší akademici, ktorí na jeho teóriu
+nadväzovali, vo svojich článkoch použili príjmové ukazovatele na
+obyvateľa (napr. hrubý národný príjem per capita), kedysi sa viac
+pouzival GNI, ale potom HDP zacal byt viac trendy ukazovatel (+
+neskorsie prace odvijajuce sa z Kuznetsovej hypotezy tiez pouzivaju HDP
+p.c.). Z tohto dôvodu do vysvetľujúcich premenných zaraďujeme HDP na
+obyvateľa, prepočítaný cez paritu kúpnej sily *(Purchase Power Parity,
+PPP)*, ktorá zohľadňuje rôzne cenové hladiny v krajinách, vďaka čomu je
+ukazovateľ vhodný na porovnávanie rastu rôznych ekonomík (World Bank).
+ukazovatel je ocisteny o inflaciu a rozdiely v cenovych hladinach
+(parita kupnej sily)
+
+- *GDP per capita, PPP (constant 2021 international \$)*,
+  `NY.GDP.PCAP.PP.KD`
+
+**Prístup ku vzdelaniu. Pracovná sila** je podiel populácie v
+produktívnom veku 25 až 74 rokov s vysokoškolským vzdelaním. vo
+vyspelych a relativne vyspelych ekonomikach v danom casovom obdobi uz
+stredoskolske vzdelanie vela vody nenamuti.
+
+- moze byt aj average years of schooling, to len tak pre zaujimavost
+
+**Výdavky na sociálnu ochranu** (podiel z HDP) ako indikátor vzniku
+sociálnych inštitúcií, ktoré riešia vznikajúce problémy príjmovej
+nerovnosti. (je tam aj struktura)
+
+- Štruktúra výdavkov na sociálnu ochranu, vybrané oblasti (neuvedené
+  `SICK_DIS`, `OLD_SRV`, `HOU_EXCL` sú kombinácie)
+
++-----------+------------------+---------------------------------------+
+| Kód       | Oblasť           | Príklady príspevkov                   |
++===========+==================+=======================================+
+| `SICK`    | choroba a        | nemocenské dávky                      |
+|           | zdravotná        |                                       |
+|           | starostlivosť    |                                       |
++-----------+------------------+---------------------------------------+
+| `DIS`     | invalidita       | invalidné dôchodky                    |
++-----------+------------------+---------------------------------------+
+| `OLD`     | staroba          | starobné dôchodky, predčasné          |
+|           |                  | dôchodky, opatrovateľské služby pre   |
+|           |                  | seniorov                              |
++-----------+------------------+---------------------------------------+
+| `SRV`     | pozostalí        | vdovecké a sirotské dôchodky          |
++-----------+------------------+---------------------------------------+
+| `FAM`     | rodina a deti    | rodičovské príspevky, prídavky na     |
+|           |                  | deti                                  |
++-----------+------------------+---------------------------------------+
+| `UNE`     | nezamestnanosť   | podpora v nezamestnanosti, príspevky  |
+|           |                  | na rekvalifikáciu                     |
++-----------+------------------+---------------------------------------+
+| `HOU`     | bývanie          | príspevky na bývanie                  |
++-----------+------------------+---------------------------------------+
+| `EXCL`    | sociálne         | dávky v hmotnej núdzi, príspevky na   |
+|           | vylúčenie        | zabezpečenie minimálneho príjmu       |
++-----------+------------------+---------------------------------------+
+
+: Tabuľka x: Štruktúra výdavkov na sociálnu ochranu
+
+Indikátorom nezamestnanosti je **miera nezamestnanosti**, štandardne
+vyhodnodovaná ako podiel obyvateľstva (na eao), ktoré si prácu aktívne
+hľadá a je schopné do nej nastúpiť.
+
+**Výdavky na zdravotníctvo**...
+
++-------------------+---------------------+---------------------+----------+
+| Premenná          | Vybraný ukazovateľ  | Zdroj               | Jednotka |
++===================+=====================+=====================+==========+
+| Príjmová          | Giniho index        | Eurostat `ilc_di12` | \%       |
+| nerovnosť         | disponibilného      |                     |          |
+|                   | príjmu              |                     |          |
++-------------------+---------------------+---------------------+----------+
+| Ekonomický rast,  | HDP per capita, PPP | World Bank -        | \$       |
+| vyspelosť         |                     | `NY.GDP.PCAP.PP.KD` |          |
++-------------------+---------------------+---------------------+----------+
+| Doplnok k         | Gini pred           | Eurostat            | \%       |
+| príjmovej         | socialnymi          | `ilc_di12c`         |          |
+| nerovnosti        | transfermi          |                     |          |
+|                   | (dochodky           |                     |          |
+|                   | nezahrnuté)         |                     |          |
++-------------------+---------------------+---------------------+----------+
+| Sociálne politiky | Vydavky na sociálnu | Eurostat            |          |
+|                   | ochranu (je tam aj  | `spr_exp_sum`,      |          |
+|                   | struktura)          | `gov_10a_exp`       |          |
+|                   |                     | (vybrat)            |          |
++-------------------+---------------------+---------------------+----------+
+| Nezamestnanost    | Miera               | Eurostat,           | \%       |
+|                   | nezamestnanosti     | `une_rt_a`          |          |
+|                   |                     |                     |          |
+|                   |                     | WB, ILO estimate    |          |
+|                   |                     | `SL.UEM.TOTL.ZS`    |          |
+|                   |                     |                     |          |
+|                   |                     | WB, national        |          |
+|                   |                     | estimate            |          |
+|                   |                     | `SL.UEM.TOTL.NE.ZS` |          |
++-------------------+---------------------+---------------------+----------+
+| Prístup ku        | Podiel obyvatelstva | Eurostat,           | \%       |
+| vzdelaniu         | s VS vzdelanim      | `edat_lfse_03`      |          |
+|                   | (25-74 total)       |                     |          |
++-------------------+---------------------+---------------------+----------+
+| Doplnkova         | bezne vydavky na    | World Bank,         |          |
+|                   | zdravotnictvo (% z  | `SH.XPD.CHEX.GD.ZS` |          |
+|                   | HDP)                |                     |          |
++-------------------+---------------------+---------------------+----------+
+
+: Tabuľka x: Prehľad premenných, ukazovateľov a ich zdrojov
+
+Alternatívne indikátory ku Giniho indexu:
+
++------------------------+--------------------------+----------+-------------+
+| Ukazovateľ             | Názov (zdroj)            | Zdroj    | Kód         |
++========================+==========================+==========+=============+
+| Miera rizika chudoby   | *At-risk-of-poverty      | Eurostat | `ilc_li02`  |
+|                        | rate*                    |          |             |
++------------------------+--------------------------+----------+-------------+
+| Podiel príjmov horného | *Income quintile share   | Eurostat | `ilc_di11`  |
+| a dolného kvintilu     | ratio (S80/S20)*         |          |             |
+| obyvateľstva           |                          |          |             |
++------------------------+--------------------------+----------+-------------+
+| Nerovnosť v mzdách na  | *Gender Pay Gap in       | Eurostat | `sdg_05_20` |
+| základe pohlavia       | unadjusted form*         |          |             |
++------------------------+--------------------------+----------+-------------+
+
+: Tabuľka x: Alternatívne ukazovatele príjmovej nerovnosti
+
+## Načítanie a úprava dát
+
+Na stiahnutie a filtrovanie dát z Eurostatu použijeme už spomínanú
+knižnicu `eurostat`. V prvom kroku definujeme zoznam kódov krajín, ktoré
+spadajú pod zoskupenie EÚ-27.
 
 ```{r}
-#| label: nacitanie
-#| code-summary: "Načítanie troch datasetov zo snímky"
+#| label: EU_data
+#| echo: false
+#| message: false
+#| code-summary: Načítanie datasetov
 
-library(eurostat)
-library(worldbank)
+ES_EU27 = c("AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "EL", 
+            "ES", "FI", "FR", "HR", "HU", "IE", "IT", "LT", "LU", 
+            "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK")
 
-wbddf <- wdi_get(
-  entities = c("MUS"),
-  indicators = c("NY.GDP.MKTP.CD",      # HDP
-                 "NE.GDI.FTOT.CD",      # Kapitál
-                 "SL.TLF.TOTL.IN",      # Pracovná sila
-                 "SE.XPD.TOTL.GD.ZS"),  # Vládne výdavky na vzdelávanie (% z HDP)
-  start_year = "1995", 
-  end_year = "2024")
+# Gini index disponibilneho prijmu
+GINI <- get_eurostat(id = "ilc_di12",
+                     filters = list(geo = ES_EU27,
+                                    age = "TOTAL"),
+                     time_format = "num") %>%
+  filter(time >= 2010, time <= 2024) %>%
+  select(-c(freq, age, statinfo)) %>%
+  rename("gini_index" = "values")
 
-# nacitanie cez csv odmietam osobne
-# tri datasety zo snímky; file.path() zaručí relatívnu cestu
-#gini <- read_csv(file.path("data", "eurostat_gini.csv"), show_col_types = FALSE)
-#soc  <- read_csv(file.path("data", "eurostat_socialne_vydavky.csv"), show_col_types = FALSE)
-#wb   <- read_csv(file.path("data", "worldbank_indikatory.csv"), show_col_types = FALSE)
+# Gini index - pred sociálnymi transfermi (pensions excluded)
+GINI_BST <- get_eurostat(id = "ilc_di12c",
+                         filters = list(geo = ES_EU27),
+                         time_format = "num") %>%
+  filter(time >= 2010, time <= 2024) %>%
+  select(-c(freq, statinfo)) %>%
+  rename("gini_bst" = "values")
+
+# Výdavky na soc ochranu, % z hdp
+SE <- get_eurostat(id = "spr_exp_type", 
+                        filters = list(geo = ES_EU27,
+                                       unit = "PC_GDP",
+                                       spdeps = "SPR"),
+                        select_time = "A",
+                        time_format = "num") %>%
+  filter(time >= 2010, time <= 2024) %>%
+  select(-c(freq, spdeps, unit)) %>%
+  rename("social_exp"="values")
+
+# Miera nezamestnanosti
+UNEMP <- get_eurostat(id = "une_rt_a",
+                      filters = list(geo = ES_EU27,
+                                     age = "Y15-74",
+                                     sex = "T",
+                                     unit = "PC_ACT"),
+                      time_format = "num") %>%
+  filter(time >= 2010, time <= 2024) %>%
+  select(-c(freq, age, unit, sex)) %>%
+  rename("unemp" = "values")
+
+# Podiel populácie vo veku 25 - 74 rokov s VŠ vzdelaním
+EDU <- get_eurostat(id = "edat_lfse_03",
+                    filters = list(geo = ES_EU27,
+                                   age = "Y25-74",
+                                   sex = "T",
+                                   unit = "PC",
+                                   isced11 = "ED5-8"),
+                    time_format = "num") %>%
+  filter(time >= 2010, time <= 2024) %>%
+  select(-c(freq, age, unit, sex, isced11)) %>% 
+  rename("education" = "values")
+
+# Miera rizika chudoby
+AROP <- get_eurostat(id = "ilc_li02",
+                     filters = list(geo = ES_EU27,
+                                    age = "TOTAL",
+                                    sex = "T",
+                                    unit = "PC",
+                                    rskpovth = "B_60",
+                                    statinfo = "MED_EI"),
+                     time_format = "num") %>%
+  filter(time >= 2010, time <= 2024) %>%
+  select(-c(freq, statinfo, unit, rskpovth, sex, age)) %>%
+  rename("arop" = "values")
+
+# Podiel príjmov horného a dolného kvintilu populácie
+IQSR <- get_eurostat(id = "ilc_di11",
+                     filters = list(geo = ES_EU27,
+                                    age = "TOTAL",
+                                    sex = "T"),
+                     time_format = "num") %>%
+  filter(time >= 2010, time <= 2024) %>%
+  select(-c(freq, age, sex, unit)) %>%
+  rename("iqsr" = "values")
+```
+
+Štruktúra sociálnych výdavkov v pozorovaných krajinách
+
+```{r}
+#| label: soc_exp_structure
+
+SE_structure <- get_eurostat(id = "spr_exp_func", 
+                             filters = list(geo = ES_EU27,
+                                            unit = "PC_GDP",
+                                            spfunc = c("SICK_DIS", 
+                                                       "OLD_SRV", "HOU_EXCL", 
+                                                       "FAM", 
+                                                       "UNE")),
+                             select_time = "A",
+                             time_format = "num") %>%
+  filter(time >= 2010, time <= 2024)  %>%
+  select(-c(freq, spdeps, unit)) %>%
+  rename("expenditure" = "values")
+
+SE_structure
+```
+
+Kontrola chybajucich hodnot pri typoch vydavkov - nemame NA.
+
+```{r}
+#| label: se_missing_values
+
+se_missing <- tibble(variable = names(SE_structure),
+                      count_na = colSums(is.na(SE_structure)))
+se_missing
+```
+
+Knižnicu `wbwdi` použijeme na stiahnutie a filtrovanie dát z World Bank.
+Opäť definujeme zoznam kódov krajín, ktoré spadajú pod zoskupenie EÚ-27,
+tentokrát pomocou ISO3 kódov, ktoré WB používa vo svojich databázach.
+
+```{r}
+#| label: WB_data
+#| code-summary: "Načítanie datasetov"
+
+WB_EU27 = c('AUT', 'BEL', 'BGR', 'CYP', 'CZE', 'DEU', 'DNK', 'ESP', 'EST', 
+            'FIN', 'FRA', 'GRC', 'HRV', 'HUN', 'IRL', 'ITA', 'LTU', 'LUX', 
+            'LVA', 'MLT', 'NLD', 'POL', 'PRT', 'ROU', 'SVK', 'SVN', 'SWE')
+
+# HDP per capita
+HDP <- wdi_get(entities = WB_EU27, # wb.region.members('EUU')
+               indicators = "NY.GDP.PCAP.PP.KD",
+               start_year = "2010", 
+               end_year = "2024") %>%
+  select(-indicator_id) %>%
+  rename("gdp" = "value")
+
+# Vládne výdavky na zdravotníctvo
+HExp <- wdi_get(entities = WB_EU27, 
+                indicators = "SH.XPD.CHEX.GD.ZS",      
+                start_year = "2010", 
+                end_year = "2024") %>%
+  select(-indicator_id) %>%
+  rename("health_exp" = "value")
+
+```
+
+Zjednotenie načítaných údajov do dvoch tabuliek - EU a WB. Kódy krajín
+premenujeme na celé názvy.
+
+```{r}
+#| label: data_join
+
+dfs_eu <- list(GINI, GINI_BST, SE, UNEMP, EDU, AROP, IQSR) %>%
+  reduce(full_join, by = c("geo", "time")) %>%
+  arrange(geo, time) %>%
+  mutate(geo = label_eurostat(geo, dic = "geo"))
+
+dfs_wb <- list(HDP, HExp) %>%
+  reduce(full_join, by = c("entity_id", "year")) %>%
+  arrange(entity_id, year) %>%
+  left_join(wdi_get_entities() %>%
+              select(entity_id, entity_name), by = "entity_id")  %>%
+  select(c(entity_name, year, gdp, health_exp)) 
+```
+
+## Kontrola kľúčov pred spojením a po ňom
+
+Zjednotenie názvov krajín v oboch datasetoch. Zistíme, ktoré sa odlišujú
+
+```{r}
+#| label: country_names_diff
+
+cat("Názvy krajín, ktoré sa nezhodujú v datasetoch:",
+  setdiff(dfs_eu$geo, dfs_wb$entity_name), "(Eurostat),",
+  setdiff(dfs_wb$entity_name, dfs_eu$geo), "(World Bank)")
+
+```
+
+V datasete World Bank zmeníme názov...
+
+```{r}
+#| label: country_names
+
+dfs_wb <- dfs_wb %>%
+  mutate(entity_name = replace_values(entity_name, "Slovak Republic" ~ "Slovakia"))
+
+cat("Kontrola názvov krajín, ktoré sa nezhodujú v datasetoch:",
+    setdiff(dfs_eu$geo, dfs_wb$entity_name),
+    setdiff(dfs_wb$entity_name, dfs_eu$geo))
+```
+
+Spojenie datasetov
+
+```{r}
+#| label: data_wb_join
+df_eu_wb <- full_join(dfs_eu, dfs_wb, by = c("geo" = "entity_name",
+                                             "time" = "year")) %>%
+  rename(country = geo, year = time) %>%
+  arrange(country, year)
+
+df_eu_wb
 ```
 
 ## Kód skriptu na stiahnutie dát
 
-``` r
-{{< include 01_stiahnutie_dat.R >}}
+```{r}
+#| label: df_eu_wb_csv
+
+#write_csv(df_eu_wb, "df_eu_wb.csv")
+
 ```
-
-# Upratanie
-
-*TODO (krok 3).*
 
 ## Typy stĺpcov
 
-*TODO.*
+Nejaky maly popis k datovym typom. Kontrola poctu riadkov: 405 riadkov
+(27 krajin, 15 obdobi), sedi. Percenta nechame percentami alebo z nich
+spravime miery? kedze HDP je absolutne
+
+```{r}
+# glimpse(df_eu_wb)
+str(df_eu_wb)
+```
 
 ## Chýbajúce hodnoty
 
-*TODO: koľko, kde, prečo, čo s nimi.*
-
-## Kontrola kľúčov pred spojením a po ňom
-
-*TODO: anti_join pred spojením (Grécko EL vs. GR), zjednotenie kódov,
-kontrola po spojení.*
+Najdolezitejsie premenne nemaju ziadne chybajuce hodnoty. Máme 12
+chýbajúcich hodnôt (NA), všetky patriace pod ukazovatel Podiel výdavkov
+na zdravotníctvo za rok 2024. Vraj bezne oneskorenie (1-2 roky) pri
+zverejnovani dat WB a WHO - overit zazdrojovat.
 
 ```{r}
 #| label: spojenie
-#| eval: false
-#| code-summary: "Spojenie datasetov do panelu"
 
-# TODO (krok 3): zjednotiť kľúč geo, spojiť gini + soc + wb cez geo a rok -> objekt `panel`
+miss_values <- tibble(variable = names(df_eu_wb),
+                      count_na = colSums(is.na(df_eu_wb))) %>%
+  filter(count_na > 0)
+#miss_values
+
+deets <- df_eu_wb %>% 
+  pivot_longer(cols = -c(country, year),
+               names_to = "indicator",
+               values_to = "value") %>%
+  filter(is.na(value)) %>%
+  select(indicator, country, year) %>%
+  arrange(indicator, country, year)
+  
+deets
+```
+
+Riesenie NA hodnot:
+
+- bud doplnime poslednu znamu hodnotu, lebo podiel vydavkov na
+  zdravotnictvo na HDP sa vyrazne vraj nemeni (check)
+- alebo doplnime odhad hodnoty cez approx alebo knn
+- alebo proste tychto 12 hodnot vyhodime a alternativny model spravime s
+  405-12=393 pozorovaniami
+- alebo orezat dataset na roky 2010-2023, ale to by mohla byt skoda
+
+osobne navrhujem moznost A
+
+```{r}
+#| label: fill_missing_values
+
+DF_wo_na <- df_eu_wb %>%
+  group_by(country) %>%
+  fill(health_exp, .direction = "down") %>%
+  ungroup()
+# DF_wo_na
+```
+
+Kontrola nahradenia NA - sedi pohoda, kde chybali hodnoty, doplnili sa
+predchadzajuce.
+
+```{r}
+#| label: check_missing_values
+
+check_mv <- tibble(variable = names(DF_wo_na),
+                      count_na = colSums(is.na(DF_wo_na)))
+check_mv
 ```
 
 ## Nezvyčajné hodnoty -K
 
 *TODO: odľahlé hodnoty (napr. Írsko, Luxembursko) a rozhodnutie, čo s
 nimi.*
+
+```{r}
+#| label: outliers
+
+# DF_wo_na
+```
 
 # Prieskumná analýza dát (EDA)
 
@@ -461,3 +867,10 @@ predikovaných hodnôt. Uložiť výsledky do `data/` (.rds) pre dashboard.*
 ## Obmedzenia analýzy
 
 *TODO.*
+
+# Literatúra
+
+*OECD, Cingano, F. (2014), “Trends in Income Inequality and its Impact
+on Economic Growth”, OECD Social, Employment and Migration Working
+Papers, No. 163, OECD Publishing, Paris,
+<https://doi.org/10.1787/5jxrjncwxv6j-en.>*
