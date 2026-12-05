@@ -35,7 +35,6 @@ library(glmnet)       # engine pre ridge / LASSO / elastic net
 
 library(eurostat)
 library(worldbank)
-library(wbwdi)
 library(DT)
 
 # jednotný vzhľad grafov
@@ -230,34 +229,30 @@ model: Gini = ln HDP + ln hDP\^2 + SE + EDU + U
 alt modely: doplnenie vydavkov na zdravotnictvo, a dalsie co si
 vymyslime
 
-+----------------+------------------------+----------------------+
-| Označenie      | Hypozéza               | Overenie hypotézy    |
-+================+========================+======================+
-| $H_0^1$        | Platnosť Kuznetsovej   | ŠV koeficient        |
-|                | hypotézy               | $\beta_1 > 0$ pri    |
-|                |                        | premennej ln(HDP);   |
-|                |                        | ŠV koeficient        |
-|                |                        | $\beta_2 < 0$ pri    |
-|                |                        | premennej            |
-|                |                        | \[ln(HDP)\]\^2       |
-+----------------+------------------------+----------------------+
-| $H_0^2$        | vplyv zmeny podielu    | vyssi podiel soc     |
-|                | sociálnych výdavkov na | vydavkov na hdp      |
-|                | HDP na hodnotu Giniho  | vedie k nizsej       |
-|                | indexu                 | prijmovej            |
-|                |                        | nerovnosti, podla    |
-|                | intenzita vplyvov      | koeficientu          |
-|                | roznych socialnych     |                      |
-|                | vydavkov na Giniho     | porovnanie           |
-|                | index                  | hranicneho efektu na |
-|                |                        | 1% hdp               |
-+----------------+------------------------+----------------------+
-| $H_0^3$        | zvysenie predikcnej    | alternativny model   |
-|                | presnosti po zahrnuti  | ma nizsie RMSE a MAE |
-|                | [(soc                  | a tak                |
-|                | vydavkov)]{.underline} |                      |
-|                | miery nezamestnanosti  |                      |
-+----------------+------------------------+----------------------+
++-----------+----------------------------+----------------------------+
+| Označenie | Hypozéza                   | Overenie hypotézy          |
++===========+============================+============================+
+| $H_0^1$   | Platnosť Kuznetsovej       | ŠV koeficient              |
+|           | hypotézy                   | $\beta_1 > 0$ pri          |
+|           |                            | premennej ln(HDP); ŠV      |
+|           |                            | koeficient $\beta_2 < 0$   |
+|           |                            | pri premennej              |
+|           |                            | \[ln(HDP)\]\^2             |
++-----------+----------------------------+----------------------------+
+| $H_0^2$   | vplyv zmeny podielu        | vyssi podiel soc vydavkov  |
+|           | sociálnych výdavkov na HDP | na hdp vedie k nizsej      |
+|           | na hodnotu Giniho indexu   | prijmovej nerovnosti,      |
+|           |                            | podla koeficientu          |
+|           | intenzita vplyvov roznych  |                            |
+|           | socialnych vydavkov na     | porovnanie hranicneho      |
+|           | Giniho index               | efektu na 1% hdp           |
++-----------+----------------------------+----------------------------+
+| $H_0^3$   | zvysenie predikcnej        | alternativny model ma      |
+|           | presnosti po zahrnuti      | nizsie RMSE a MAE a tak    |
+|           | [(soc                      |                            |
+|           | vydavkov)]{.underline}     |                            |
+|           | miery nezamestnanosti      |                            |
++-----------+----------------------------+----------------------------+
 
 : Tabuľka x: Hypotézy
 
@@ -372,33 +367,16 @@ nerovnosti. (je tam aj struktura)
 - Štruktúra výdavkov na sociálnu ochranu, vybrané oblasti (neuvedené
   `SICK_DIS`, `OLD_SRV`, `HOU_EXCL` sú kombinácie)
 
-+---------------+----------------+--------------------------------+
-| Kód           | Oblasť         | Príklady príspevkov            |
-+===============+================+================================+
-| `SICK`        | choroba a      | nemocenské dávky               |
-|               | zdravotná      |                                |
-|               | starostlivosť  |                                |
-+---------------+----------------+--------------------------------+
-| `DIS`         | invalidita     | invalidné dôchodky             |
-+---------------+----------------+--------------------------------+
-| `OLD`         | staroba        | starobné dôchodky, predčasné   |
-|               |                | dôchodky, opatrovateľské       |
-|               |                | služby pre seniorov            |
-+---------------+----------------+--------------------------------+
-| `SRV`         | pozostalí      | vdovecké a sirotské dôchodky   |
-+---------------+----------------+--------------------------------+
-| `FAM`         | rodina a deti  | rodičovské príspevky, prídavky |
-|               |                | na deti                        |
-+---------------+----------------+--------------------------------+
-| `UNE`         | nezamestnanosť | podpora v nezamestnanosti,     |
-|               |                | príspevky na rekvalifikáciu    |
-+---------------+----------------+--------------------------------+
-| `HOU`         | bývanie        | príspevky na bývanie           |
-+---------------+----------------+--------------------------------+
-| `EXCL`        | sociálne       | dávky v hmotnej núdzi,         |
-|               | vylúčenie      | príspevky na zabezpečenie      |
-|               |                | minimálneho príjmu             |
-+---------------+----------------+--------------------------------+
+| Kód | Oblasť | Príklady príspevkov |
+|----|----|----|
+| `SICK` | choroba a zdravotná starostlivosť | nemocenské dávky |
+| `DIS` | invalidita | invalidné dôchodky |
+| `OLD` | staroba | starobné dôchodky, predčasné dôchodky, opatrovateľské služby pre seniorov |
+| `SRV` | pozostalí | vdovecké a sirotské dôchodky |
+| `FAM` | rodina a deti | rodičovské príspevky, prídavky na deti |
+| `UNE` | nezamestnanosť | podpora v nezamestnanosti, príspevky na rekvalifikáciu |
+| `HOU` | bývanie | príspevky na bývanie |
+| `EXCL` | sociálne vylúčenie | dávky v hmotnej núdzi, príspevky na zabezpečenie minimálneho príjmu |
 
 : Tabuľka x: Štruktúra výdavkov na sociálnu ochranu
 
@@ -408,72 +386,57 @@ hľadá a je schopné do nej nastúpiť.
 
 **Výdavky na zdravotníctvo**...
 
-+----------------+-----------------+---------------------+---------------+
-| Premenná       | Vybraný         | Zdroj               | Jednotka      |
-|                | ukazovateľ      |                     |               |
-+================+=================+=====================+===============+
-| Príjmová       | Giniho index    | Eurostat `ilc_di12` | \%            |
-| nerovnosť      | disponibilného  |                     |               |
-|                | príjmu          |                     |               |
-+----------------+-----------------+---------------------+---------------+
-| Ekonomický     | HDP per capita, | World Bank -        | \$            |
-| rast,          | PPP             | `NY.GDP.PCAP.PP.KD` |               |
-| vyspelosť      |                 |                     |               |
-+----------------+-----------------+---------------------+---------------+
-| Doplnok k      | Gini pred       | Eurostat            | \%            |
-| príjmovej      | socialnymi      | `ilc_di12c`         |               |
-| nerovnosti     | transfermi      |                     |               |
-|                | (dochodky       |                     |               |
-|                | nezahrnuté)     |                     |               |
-+----------------+-----------------+---------------------+---------------+
-| Sociálne       | Vydavky na      | Eurostat            |               |
-| politiky       | sociálnu        | `spr_exp_sum`,      |               |
-|                | ochranu (je tam | `gov_10a_exp`       |               |
-|                | aj struktura)   | (vybrat)            |               |
-+----------------+-----------------+---------------------+---------------+
-| Nezamestnanost | Miera           | Eurostat,           | \%            |
-|                | nezamestnanosti | `une_rt_a`          |               |
-|                |                 |                     |               |
-|                |                 | WB, ILO estimate    |               |
-|                |                 | `SL.UEM.TOTL.ZS`    |               |
-|                |                 |                     |               |
-|                |                 | WB, national        |               |
-|                |                 | estimate            |               |
-|                |                 | `SL.UEM.TOTL.NE.ZS` |               |
-+----------------+-----------------+---------------------+---------------+
-| Prístup ku     | Podiel          | Eurostat,           | \%            |
-| vzdelaniu      | obyvatelstva s  | `edat_lfse_03`      |               |
-|                | VS vzdelanim    |                     |               |
-|                | (25-74 total)   |                     |               |
-+----------------+-----------------+---------------------+---------------+
-| Doplnkova      | bezne vydavky   | World Bank,         |               |
-|                | na              | `SH.XPD.CHEX.GD.ZS` |               |
-|                | zdravotnictvo   |                     |               |
-|                | (% z HDP)       |                     |               |
-+----------------+-----------------+---------------------+---------------+
++-------------------+-------------------+---------------------+----------+
+| Premenná          | Vybraný           | Zdroj               | Jednotka |
+|                   | ukazovateľ        |                     |          |
++===================+===================+=====================+==========+
+| Príjmová          | Giniho index      | Eurostat `ilc_di12` | \%       |
+| nerovnosť         | disponibilného    |                     |          |
+|                   | príjmu            |                     |          |
++-------------------+-------------------+---------------------+----------+
+| Ekonomický rast,  | HDP per capita,   | World Bank -        | \$       |
+| vyspelosť         | PPP               | `NY.GDP.PCAP.PP.KD` |          |
++-------------------+-------------------+---------------------+----------+
+| Doplnok k         | Gini pred         | Eurostat            | \%       |
+| príjmovej         | socialnymi        | `ilc_di12c`         |          |
+| nerovnosti        | transfermi        |                     |          |
+|                   | (dochodky         |                     |          |
+|                   | nezahrnuté)       |                     |          |
++-------------------+-------------------+---------------------+----------+
+| Sociálne politiky | Vydavky na        | Eurostat            |          |
+|                   | sociálnu ochranu  | `spr_exp_sum`,      |          |
+|                   | (je tam aj        | `gov_10a_exp`       |          |
+|                   | struktura)        | (vybrat)            |          |
++-------------------+-------------------+---------------------+----------+
+| Nezamestnanost    | Miera             | Eurostat,           | \%       |
+|                   | nezamestnanosti   | `une_rt_a`          |          |
+|                   |                   |                     |          |
+|                   |                   | WB, ILO estimate    |          |
+|                   |                   | `SL.UEM.TOTL.ZS`    |          |
+|                   |                   |                     |          |
+|                   |                   | WB, national        |          |
+|                   |                   | estimate            |          |
+|                   |                   | `SL.UEM.TOTL.NE.ZS` |          |
++-------------------+-------------------+---------------------+----------+
+| Prístup ku        | Podiel            | Eurostat,           | \%       |
+| vzdelaniu         | obyvatelstva s VS | `edat_lfse_03`      |          |
+|                   | vzdelanim (25-74  |                     |          |
+|                   | total)            |                     |          |
++-------------------+-------------------+---------------------+----------+
+| Doplnkova         | bezne vydavky na  | World Bank,         |          |
+|                   | zdravotnictvo (%  | `SH.XPD.CHEX.GD.ZS` |          |
+|                   | z HDP)            |                     |          |
++-------------------+-------------------+---------------------+----------+
 
 : Tabuľka x: Prehľad premenných, ukazovateľov a ich zdrojov
 
 Alternatívne indikátory ku Giniho indexu:
 
-+--------------+---------------------+--------------+--------------+
-| Ukazovateľ   | Názov (zdroj)       | Zdroj        | Kód          |
-+==============+=====================+==============+==============+
-| Miera rizika | *At-risk-of-poverty | Eurostat     | `ilc_li02`   |
-| chudoby      | rate*               |              |              |
-+--------------+---------------------+--------------+--------------+
-| Podiel       | *Income quintile    | Eurostat     | `ilc_di11`   |
-| príjmov      | share ratio         |              |              |
-| horného a    | (S80/S20)*          |              |              |
-| dolného      |                     |              |              |
-| kvintilu     |                     |              |              |
-| obyvateľstva |                     |              |              |
-+--------------+---------------------+--------------+--------------+
-| Nerovnosť v  | *Gender Pay Gap in  | Eurostat     | `sdg_05_20`  |
-| mzdách na    | unadjusted form*    |              |              |
-| základe      |                     |              |              |
-| pohlavia     |                     |              |              |
-+--------------+---------------------+--------------+--------------+
+| Ukazovateľ | Názov (zdroj) | Zdroj | Kód |
+|----|----|----|----|
+| Miera rizika chudoby | *At-risk-of-poverty rate* | Eurostat | `ilc_li02` |
+| Podiel príjmov horného a dolného kvintilu obyvateľstva | *Income quintile share ratio (S80/S20)* | Eurostat | `ilc_di11` |
+| Nerovnosť v mzdách na základe pohlavia | *Gender Pay Gap in unadjusted form* | Eurostat | `sdg_05_20` |
 
 : Tabuľka x: Alternatívne ukazovatele príjmovej nerovnosti
 
@@ -765,7 +728,7 @@ check_mv <- tibble(variable = names(DF_wo_na),
 check_mv
 ```
 
-## Nezvyčajné hodnoty -K
+## Nezvyčajné hodnoty
 
 Pred analýzou kontrolujeme, či dáta neobsahujú hodnoty, ktoré by mohli
 skresliť modely. Postupujeme v troch krokoch: (1) kontrola vecnej
