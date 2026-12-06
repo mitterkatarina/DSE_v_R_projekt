@@ -2613,7 +2613,16 @@ Podľa znamienok koeficientov má odhadnutý vzťah v modeli bez krajín tvar
 Krajiny EÚ-27 však pokrývajú len úzky rozsah HDP na vyspelom konci, kde
 má krivka podľa Kuznetsa (1955) aj podľa výsledkov, ktoré publikoval
 Ahluwalia (1976), už klesať; vzorka preto nemôže zachytiť celý priebeh
-krivky.
+krivky. Hypotéza o Kuznetsovej krivke sa teda v našich dátach
+nepotvrdila. Nejde o chybu modelu, ale o legitímny výsledok. Krajiny
+EÚ-27 sú prevažne vyspelé ekonomiky, ktoré sa podľa Kuznetsa nachádzajú
+za vrcholom krivky, takže v dátach je viditeľná nanajvýš jej klesajúca
+časť. To je v súlade so zisteniami Cinganu (2014). Overenie sťažuje aj
+vysoká korelácia medzi ln(HDP) a jeho druhou mocninou, ktorá zväčšuje
+štandardné chyby koeficientov, a prísne kritérium, ktoré vyžaduje
+správne znamienko aj štatistickú významnosť oboch koeficientov naraz.
+Tvar vzťahu sa navyše líši medzi porovnaním krajín (M1) a vývojom v
+rámci krajín (M2).
 
 **Zistenie –** $H_2$ (sociálne výdavky): vyšší podiel sociálnych
 výdavkov o 1 % HDP sa pri nezmenených ostatných premenných spája s Gini
@@ -2993,12 +3002,11 @@ Počty commitov vychádzajú z histórie repozitára (kapitola Git nižšie).
 
 Projekt vedieme v súkromnom repozitári na GitHube. Nižšie je výstup
 príkazu `git log --oneline` (od najnovšieho commitu po prvý), vložený
-ako text a nespúšťaný. Obsahuje 20 commitov, z toho 11 od Nelly
+ako text a nespúšťaný. Obsahuje 21 commitov, z toho 12 od Nelly
 Beňuškovej a 9 od Kataríny Mitterovej.
 
--doplnit komit + prepisat pocty komitov
-
 ```         
+be11e61 final
 a75bbdc Interpretácie výsledkov + Dashboard
 145ea1a dash freidnly
 02dfb79 render friendly
