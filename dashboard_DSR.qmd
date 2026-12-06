@@ -1,0 +1,247 @@
+---
+title: "Príjmová nerovnosť a sociálne výdavky v EÚ-27 (2010–2024)"
+author: "Nella Beňušková & Katarína Mitterová"
+lang: sk
+format:
+  dashboard:
+    embed-resources: true
+    theme: cosmo
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+# dashboard len ČÍTA uložené snímky z data/ (nesťahuje dáta z API a nepočíta modely odznova)
+library(tidyverse)   # dplyr, ggplot2, tidyr
+library(DT)          # interaktívna tabuľka krajín
+
+theme_set(theme_minimal(base_size = 12))
+
+# formátovanie čísel s desatinnou čiarkou a zápis p-hodnoty
+fmt   <- function(x, d = 1) format(round(x, d), nsmall = d, decimal.mark = ",", trim = TRUE)
+fmt_p <- function(p) ifelse(p < 0.001, "< 0,001", paste0("= ", fmt(p, 3)))
+
+# tri snímky uložené v projekt.qmd (relatívne cesty, ako vyžaduje zadanie)
+tabulky <- readRDS(file.path("data", "dashboard_tabulky.rds"))   # kľúčové čísla, krajiny, vývoj v čase
+model   <- readRDS(file.path("data", "model_vysledky.rds"))      # metriky a predikcie modelov
+zavery  <- readRDS(file.path("data", "zavery_vysledky.rds"))     # efekt výdavkov, hypotézy, odporúčanie
+
+farba_sk <- "#c0392b"   # zvýraznenie Slovenska vo všetkých grafoch
+
+# skrátené názvy objektov, ktoré používame vo viacerých kartách
+kpi        <- tabulky$kpi
+rok        <- tabulky$rok
+t_cmp      <- zavery$test_porovnanie          # RMSE a MAE na teste: priemer, posledná hodnota, finálny model
+r_priemer  <- t_cmp$rmse[1]
+r_posledna <- t_cmp$rmse[2]
+r_m3       <- t_cmp$rmse[3]
+# nadpisy kariet, ktoré vyslovujú zistenie (počítajú sa z uložených čísel, preto vždy sedia s grafom)
+sk_rozdiel <- tabulky$vyvoj$priemer_eu[nrow(tabulky$vyvoj)] - tabulky$vyvoj$slovensko[nrow(tabulky$vyvoj)]
+nadpis_graf1 <- paste0("Krajiny s vyššími sociálnymi výdavkami majú ", ifelse(kpi$kor_soc_gini < 0, "nižšiu", "vyššiu"),
+                       " nerovnosť (r = ", fmt(kpi$kor_soc_gini, 2), ", rok ", rok, ")")
+nadpis_graf2 <- paste0("Giniho index Slovenska je v roku ", rok, " o ", fmt(abs(sk_rozdiel), 1), " bodu ",
+                       ifelse(sk_rozdiel > 0, "nižší", "vyšší"), " než priemer EÚ-27")
+# poradie Slovenska medzi krajinami (1 = najnižšia nerovnosť)
+poradie_text <- if (tabulky$poradie_sk == 1) "najnižší v EÚ-27" else paste0(tabulky$poradie_sk, ". najnižší z ", kpi$pocet_krajin)
+nadpis_box1 <- paste0("Giniho index Slovenska (", poradie_text, ")")
+nadpis_tabulka <- paste0("Krajiny EÚ-27 v roku ", rok, " od najnižšej nerovnosti (Slovensko zvýraznené)")
+nadpis_graf3 <- paste0("Na rokoch ", min(model$predikcie$year), "–", max(model$predikcie$year),
+                       " sa finálny model mýli typicky o ", fmt(r_m3, 2), " bodu Giniho indexu")
+nadpis_graf4 <- if (r_m3 < r_posledna) {
+  paste0("Finálny model má najnižšiu chybu, o ", fmt(zavery$zlepsenie_test, 0), " % nižšiu než naivný priemer")
+} else {
+  paste0("Model znižuje chybu o ", fmt(zavery$zlepsenie_test, 0), " % oproti priemeru, posledná hodnota krajiny je však presnejšia")
+}
+```
+
+# Prehľad
+
+## Row {height=20%}
+
+```{r}
+#| content: valuebox
+#| title: !expr nadpis_box1
+
+# hodnota Slovenska (poradie medzi krajinami je v nadpise boxu)
+list(icon = "graph-down", color = "primary",
+     value = fmt(tabulky$gini_sk, 1))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Priemer EÚ-27 (Giniho index)"
+
+list(icon = "globe", color = "secondary",
+     value = fmt(kpi$priemer_gini, 1))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Zníženie Gini vplyvom sociálnych transferov (priemer EÚ-27)"
+
+list(icon = "arrow-down-circle", color = "info",
+     value = paste0(fmt(kpi$priemer_redistribucia, 1), " b."))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Zmena Gini pri +1 p. b. HDP sociálnych výdavkov"
+
+# efekt z modelu s krajinami (zmeny v rámci krajiny v čase); zelená = významný, oranžová = nepreukázaný
+list(icon = "cash-coin", color = if (zavery$soc_fe_ok) "success" else "warning",
+     value = paste0(fmt(zavery$soc_fe$estimate, 2), " b."))
+```
+
+## Row {height=45%}
+
+```{r}
+#| title: !expr nadpis_graf1
+#| fig-width: 7
+#| fig-height: 3.6
+
+# každý bod je jedna krajina v poslednom roku; Slovensko je zvýraznené
+sk <- tabulky$krajiny |> filter(country == "Slovakia")
+
+ggplot(tabulky$krajiny, aes(x = social_exp, y = gini_index)) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, colour = "black", linewidth = 0.6) +
+  geom_point(aes(colour = country == "Slovakia", size = country == "Slovakia")) +
+  geom_text(data = sk, label = "Slovensko", colour = farba_sk, vjust = -1, size = 3.5) +
+  scale_colour_manual(values = c(`TRUE` = farba_sk, `FALSE` = "grey55"), guide = "none") +
+  scale_size_manual(values = c(`TRUE` = 3.5, `FALSE` = 2), guide = "none") +
+  labs(x = "Výdavky na sociálnu ochranu (% HDP)",
+       y = "Giniho index po transferoch (0–100)")
+```
+
+```{r}
+#| title: !expr nadpis_graf2
+#| fig-width: 7
+#| fig-height: 3.6
+
+# vývoj priemeru EÚ-27 a Slovenska v čase (dlhý formát pre dve čiary s legendou)
+tabulky$vyvoj |>
+  pivot_longer(c(priemer_eu, slovensko), names_to = "skupina", values_to = "gini") |>
+  mutate(skupina = factor(skupina, levels = c("priemer_eu", "slovensko"),
+                          labels = c("Priemer EÚ-27", "Slovensko"))) |>
+  ggplot(aes(x = year, y = gini, colour = skupina)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("Priemer EÚ-27" = "grey30", "Slovensko" = farba_sk), name = NULL) +
+  labs(x = "Rok", y = "Giniho index po transferoch (0–100)") +
+  theme(legend.position = "bottom")
+```
+
+## Row {height=35%}
+
+```{r}
+#| title: !expr nadpis_tabulka
+
+# tabuľka krajín: zoradená od najnižšieho Giniho indexu, riadok Slovenska je podfarbený
+tabulky$krajiny |>
+  transmute(Krajina = country,
+            `Gini po transferoch` = gini_index,
+            `Gini pred transfermi` = gini_bst,
+            `Zníženie (body)` = redistribucia,
+            `Soc. výdavky (% HDP)` = social_exp,
+            `HDP na obyv. (USD, PPP)` = gdp,
+            `Nezamestnanosť (%)` = unemp) |>
+  datatable(rownames = FALSE,
+            options = list(pageLength = 27, dom = "t", scrollY = "170px", scrollCollapse = TRUE, ordering = TRUE)) |>
+  formatRound(c("Gini po transferoch", "Gini pred transfermi", "Zníženie (body)",
+                "Soc. výdavky (% HDP)", "Nezamestnanosť (%)"), digits = 1, dec.mark = ",") |>
+  formatRound("HDP na obyv. (USD, PPP)", digits = 0, mark = " ") |>
+  formatStyle("Krajina", target = "row",
+              backgroundColor = styleEqual("Slovakia", "#fdecea"),
+              fontWeight = styleEqual("Slovakia", "bold"))
+```
+
+# Model
+
+## Row {height=20%}
+
+```{r}
+#| content: valuebox
+#| title: "Chyba finálneho modelu M3 (RMSE, test 2022–2024)"
+
+list(icon = "bullseye", color = "primary",
+     value = paste0(fmt(r_m3, 2), " b."))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Chyba naivného priemeru (RMSE)"
+
+list(icon = "dash-circle", color = "secondary",
+     value = paste0(fmt(r_priemer, 2), " b."))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Zlepšenie oproti naivnému priemeru"
+
+list(icon = "graph-up-arrow", color = if (zavery$zlepsenie_test > 0) "success" else "warning",
+     value = paste0(fmt(zavery$zlepsenie_test, 0), " %"))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Najlepší model v krížovej validácii"
+
+# model s najnižšou chybou v krížovej validácii (výber modelu, nie hodnotenie na teste);
+# do boxu dávame len krátky názov (text pred dvojbodkou alebo zátvorkou)
+list(icon = "award", color = "info",
+     value = model$vybrany_model |> str_remove(":.*") |> str_remove(" \\(.*"))
+```
+
+## Row {height=45%}
+
+```{r}
+#| title: !expr nadpis_graf3
+#| fig-width: 7
+#| fig-height: 3.6
+
+# skutočné vs. predikované hodnoty finálneho modelu (M3) na testovacej vzorke
+model$predikcie |>
+  filter(str_starts(model, "M3")) |>
+  ggplot(aes(x = predikcia, y = gini_index)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +   # diagonála: skutočnosť = predikcia
+  geom_point(aes(colour = country == "Slovakia"), alpha = 0.7, size = 2) +
+  scale_colour_manual(values = c(`TRUE` = farba_sk, `FALSE` = "grey45"), guide = "none") +
+  labs(x = "Predikovaný Giniho index (0–100)",
+       y = "Skutočný Giniho index (0–100)")
+```
+
+```{r}
+#| title: !expr nadpis_graf4
+#| fig-width: 7
+#| fig-height: 3.6
+
+# chyba na teste: dva naivné základy a finálny model
+t_cmp |>
+  mutate(model = fct_reorder(model, rmse, .desc = TRUE)) |>
+  ggplot(aes(x = model, y = rmse, fill = str_starts(model, "M3"))) +
+  geom_col() +
+  geom_text(aes(label = fmt(rmse, 2)), hjust = -0.15, size = 3.5) +
+  coord_flip() +
+  scale_fill_manual(values = c(`TRUE` = "steelblue", `FALSE` = "grey65"), guide = "none") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(x = NULL, y = "RMSE na testovacej vzorke 2022–2024 (body Giniho indexu)")
+```
+
+## Row {height=35%}
+
+```{r}
+#| title: "Overenie hypotéz"
+
+# tabuľka hypotéz uložená v správe: hypotéza, výsledok a dôkaz (koeficienty, chyby modelov)
+zavery$overenie |>
+  knitr::kable(col.names = c("Hypotéza", "Výsledok", "Dôkaz"))
+```
+
+::: {.card title="Odporúčanie pre tvorcov sociálnej politiky"}
+`r zavery$odporucanie`
+
+*Zdroje: Eurostat, World Bank. Snímka dát z `r format(tabulky$datum_snimky, "%d. %m. %Y")`. Ide o štatistické vzťahy, nie o dôkaz príčinnosti.*
+:::

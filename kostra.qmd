@@ -43,8 +43,6 @@ theme_set(theme_minimal(base_size = 12))
 fmt <- function(x, d = 1) format(round(x, d), nsmall = d, decimal.mark = ",", trim = TRUE)
 ```
 
-Obsah
-
 # Otázka a teoretické východiská
 
 *TODO (krok 1): doplniť. Obsah tejto časti podľa zadania:*
@@ -63,7 +61,7 @@ investicie, nizsi hdp? a tak
 
 - **Európska komisia**, najmä **Generálne riaditeľstvo pre zamestnanosť,
   sociálne záležitosti a začlenenie** *(DG EMPL)*, **Výbor pre
-  zamestnanosť a sociálne veci**; \
+  zamestnanosť a sociálne veci**;\
   v rámci procesu Európskeho semestra (každoročný proces koordinácie,
   zosúladenia hospodárskych, rozpočtových, sociálnych politík a politík
   zamestnanosti v členských štátoch s dohodnutými pravidlami na úrovni
@@ -232,6 +230,7 @@ alt modely: doplnenie vydavkov na zdravotnictvo, a dalsie co si
 vymyslime
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 +-----------+----------------------------+----------------------------+
 | Označenie | Hypozéza                   | Overenie hypotézy          |
 +===========+============================+============================+
@@ -279,6 +278,39 @@ vymyslime
 |            | nezamestnanosti                     |                                     |
 +------------+-------------------------------------+-------------------------------------+
 >>>>>>> 323f8d430cdba868bce77414a402871975d9a352
+=======
++---------------+------------------------+------------------------+
+| Označenie     | Hypozéza               | Overenie hypotézy      |
++===============+========================+========================+
+| $H_0^1$       | Platnosť Kuznetsovej   | ŠV koeficient          |
+|               | hypotézy               | $\beta_1 > 0$ pri      |
+|               |                        | premennej ln(HDP);     |
+|               | gtaf 5 - kvadraticka   |                        |
+|               | krivka + jej R\^2      | ŠV koeficient          |
+|               |                        | $\beta_2 < 0$ pri      |
+|               |                        | premennej              |
+|               |                        | \[ln(HDP)\]\^2         |
++---------------+------------------------+------------------------+
+| $H_0^2$       | vplyv zmeny podielu    | vyssi podiel soc       |
+|               | sociálnych výdavkov na | vydavkov na hdp vedie  |
+|               | HDP na hodnotu Giniho  | k nizsej prijmovej     |
+|               | indexu                 | nerovnosti, podla      |
+|               |                        | koeficientu            |
+|               |                        |                        |
+|               |                        | porovnanie hranicneho  |
+|               |                        | efektu na 1% hdp       |
++---------------+------------------------+------------------------+
+| $H_0^3$       | zvysenie predikcnej    | alternativny model ma  |
+|               | presnosti po country a | nizsie RMSE a MAE a    |
+|               | zdravotne              | tak                    |
+|               |                        |                        |
+|               | graf 3.7.9 premenne    |                        |
+|               | suvisia s Ginim        |                        |
+|               |                        |                        |
+|               | graf 5 samotne HDP     |                        |
+|               | vysvetluje malo        |                        |
++---------------+------------------------+------------------------+
+>>>>>>> 145ea1a62c8e6cf4960c2b85eedde2f4d8d5eae5
 
 : Tabuľka x: Hypotézy
 
@@ -395,6 +427,7 @@ nerovnosti. (je tam aj struktura)
   `SICK_DIS`, `OLD_SRV`, `HOU_EXCL` sú kombinácie)
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 | Kód | Oblasť | Príklady príspevkov |
 |----|----|----|
 | `SICK` | choroba a zdravotná starostlivosť | nemocenské dávky |
@@ -430,6 +463,34 @@ nerovnosti. (je tam aj struktura)
 |        |                       | minimálneho príjmu                                  |
 +--------+-----------------------+-----------------------------------------------------+
 >>>>>>> 323f8d430cdba868bce77414a402871975d9a352
+=======
++---------------+----------------+-------------------------------------+
+| Kód           | Oblasť         | Príklady príspevkov                 |
++===============+================+=====================================+
+| `SICK`        | choroba a      | nemocenské dávky                    |
+|               | zdravotná      |                                     |
+|               | starostlivosť  |                                     |
++---------------+----------------+-------------------------------------+
+| `DIS`         | invalidita     | invalidné dôchodky                  |
++---------------+----------------+-------------------------------------+
+| `OLD`         | staroba        | starobné dôchodky, predčasné        |
+|               |                | dôchodky, opatrovateľské služby pre |
+|               |                | seniorov                            |
++---------------+----------------+-------------------------------------+
+| `SRV`         | pozostalí      | vdovecké a sirotské dôchodky        |
++---------------+----------------+-------------------------------------+
+| `FAM`         | rodina a deti  | rodičovské príspevky, prídavky na   |
+|               |                | deti                                |
++---------------+----------------+-------------------------------------+
+| `UNE`         | nezamestnanosť | podpora v nezamestnanosti,          |
+|               |                | príspevky na rekvalifikáciu         |
++---------------+----------------+-------------------------------------+
+| `HOU`         | bývanie        | príspevky na bývanie                |
++---------------+----------------+-------------------------------------+
+| `EXCL`        | sociálne       | dávky v hmotnej núdzi, príspevky na |
+|               | vylúčenie      | zabezpečenie minimálneho príjmu     |
++---------------+----------------+-------------------------------------+
+>>>>>>> 145ea1a62c8e6cf4960c2b85eedde2f4d8d5eae5
 
 : Tabuľka x: Štruktúra výdavkov na sociálnu ochranu
 
@@ -439,6 +500,7 @@ hľadá a je schopné do nej nastúpiť.
 
 **Výdavky na zdravotníctvo**...
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 +-------------------+-------------------+---------------------+----------+
 | Premenná          | Vybraný           | Zdroj               | Jednotka |
@@ -515,11 +577,57 @@ hľadá a je schopné do nej nastúpiť.
 |                      | zdravotnictvo (% z HDP)     | `SH.XPD.CHEX.GD.ZS`   |           |
 +----------------------+-----------------------------+-----------------------+-----------+
 >>>>>>> 323f8d430cdba868bce77414a402871975d9a352
+=======
++----------------+-----------------+---------------------+---------------+
+| Premenná       | Vybraný         | Zdroj               | Jednotka      |
+|                | ukazovateľ      |                     |               |
++================+=================+=====================+===============+
+| Príjmová       | Giniho index    | Eurostat `ilc_di12` | \%            |
+| nerovnosť      | disponibilného  |                     |               |
+|                | príjmu          |                     |               |
++----------------+-----------------+---------------------+---------------+
+| Ekonomický     | HDP per capita, | World Bank -        | \$            |
+| rast,          | PPP             | `NY.GDP.PCAP.PP.KD` |               |
+| vyspelosť      |                 |                     |               |
++----------------+-----------------+---------------------+---------------+
+| Doplnok k      | Gini pred       | Eurostat            | \%            |
+| príjmovej      | socialnymi      | `ilc_di12c`         |               |
+| nerovnosti     | transfermi      |                     |               |
+|                | (dochodky       |                     |               |
+|                | nezahrnuté)     |                     |               |
++----------------+-----------------+---------------------+---------------+
+| Sociálne       | Vydavky na      | Eurostat            |               |
+| politiky       | sociálnu        | `spr_exp_sum`,      |               |
+|                | ochranu (je tam | `gov_10a_exp`       |               |
+|                | aj struktura)   | (vybrat)            |               |
++----------------+-----------------+---------------------+---------------+
+| Nezamestnanost | Miera           | Eurostat,           | \%            |
+|                | nezamestnanosti | `une_rt_a`          |               |
+|                |                 |                     |               |
+|                |                 | WB, ILO estimate    |               |
+|                |                 | `SL.UEM.TOTL.ZS`    |               |
+|                |                 |                     |               |
+|                |                 | WB, national        |               |
+|                |                 | estimate            |               |
+|                |                 | `SL.UEM.TOTL.NE.ZS` |               |
++----------------+-----------------+---------------------+---------------+
+| Prístup ku     | Podiel          | Eurostat,           | \%            |
+| vzdelaniu      | obyvatelstva s  | `edat_lfse_03`      |               |
+|                | VS vzdelanim    |                     |               |
+|                | (25-74 total)   |                     |               |
++----------------+-----------------+---------------------+---------------+
+| Doplnkova      | bezne vydavky   | World Bank,         |               |
+|                | na              | `SH.XPD.CHEX.GD.ZS` |               |
+|                | zdravotnictvo   |                     |               |
+|                | (% z HDP)       |                     |               |
++----------------+-----------------+---------------------+---------------+
+>>>>>>> 145ea1a62c8e6cf4960c2b85eedde2f4d8d5eae5
 
 : Tabuľka x: Prehľad premenných, ukazovateľov a ich zdrojov
 
 Alternatívne indikátory ku Giniho indexu:
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 | Ukazovateľ | Názov (zdroj) | Zdroj | Kód |
 |----|----|----|----|
@@ -540,6 +648,23 @@ Alternatívne indikátory ku Giniho indexu:
 | pohlavia                      | unadjusted form*         |              |             |
 +-------------------------------+--------------------------+--------------+-------------+
 >>>>>>> 323f8d430cdba868bce77414a402871975d9a352
+=======
++------------------+---------------------+--------------+--------------+
+| Ukazovateľ       | Názov (zdroj)       | Zdroj        | Kód          |
++==================+=====================+==============+==============+
+| Miera rizika     | *At-risk-of-poverty | Eurostat     | `ilc_li02`   |
+| chudoby          | rate*               |              |              |
++------------------+---------------------+--------------+--------------+
+| Podiel príjmov   | *Income quintile    | Eurostat     | `ilc_di11`   |
+| horného a        | share ratio         |              |              |
+| dolného kvintilu | (S80/S20)*          |              |              |
+| obyvateľstva     |                     |              |              |
++------------------+---------------------+--------------+--------------+
+| Nerovnosť v      | *Gender Pay Gap in  | Eurostat     | `sdg_05_20`  |
+| mzdách na        | unadjusted form*    |              |              |
+| základe pohlavia |                     |              |              |
++------------------+---------------------+--------------+--------------+
+>>>>>>> 145ea1a62c8e6cf4960c2b85eedde2f4d8d5eae5
 
 : Tabuľka x: Alternatívne ukazovatele príjmovej nerovnosti
 
@@ -1563,8 +1688,7 @@ kor_lag <- cor(lagy$gini_index, lagy$gini_lag)
 2.  **Gini je v čase veľmi perzistentný:** korelácia s hodnotou z
     predchádzajúceho roka je `r fmt(kor_lag, 2)`. Preto testovaciu
     vzorku volíme **časovo** (najnovšie roky, nie náhodné riadky) a ako
-    náročný naivný základ použijeme „poslednú pozorovanú hodnotu
-    krajiny“.
+    náročný naivný základ použijeme priemer Giniho indexu.
 3.  **Kuznetsova hypotéza:** jednoduchý kvadratický vzťah má tvar
     `r tvar_k` (R² = `r fmt(r2_k, 2)`). Do modelu preto zaraďujeme
     logaritmus HDP na obyvateľa aj jeho druhú mocninu a formálne ich
@@ -1634,6 +1758,8 @@ DF_train <- DF_model |> filter(year <= 2021)   # tréningová množina
 DF_test  <- DF_model |> filter(year >  2021)   # testovacia množina, použijeme ju raz, na konci
 ```
 
+- check ci to nepresunut pod recepty
+
 ```{r}
 #| label: krizova_validacia
 #| code-summary: "Zloženia krížovej validácie"
@@ -1643,32 +1769,12 @@ set.seed(2026) # reprodukovateľné zloženia
 DF_folds <- vfold_cv(DF_train, v = 10, strata = gini_index) # 10 zložení, stratifikácia podľa Gini
 DF_folds
 
-fmt(median(DF_train$gini_index), 1)
-fmt(median(DF_test$gini_index), 1)
+#fmt(median(DF_train$gini_index), 1)
+#fmt(median(DF_test$gini_index), 1)
 ```
 
 Hlavnou metrikou je **RMSE** (v bodoch Giniho koeficientu, viac trestá
 veľké chyby), doplnková **MAE** (robustnejšia voči odľahlým hodnotám).
-
-```{r}
-
-# model - všetky prediktory - nechat len tieto ktore chceme skumat nie?
-model_train <- lm(gini_index ~ gdp + social_exp + education + unemp + health_exp, 
-                  data = DF_train)   
-coef(model_train)
-
-# RMSE na tréningových dátach 3.242531
-rmse_train <- augment(model_train) |> # tréningové dáta + stĺpec .fitted
-  rmse(truth = gini_index, estimate = .fitted)   
-
-# RMSE: skutočná hodnota v stĺpci gini_index, predikcia v stĺpci .fitted, 3.404449
-rmse_test <- augment(model_train, newdata = DF_test) |>   # testovacie dáta + stĺpec .fitted
-  rmse(truth = gini_index, estimate = .fitted) 
-
-# miera_preucenia 0.1619174
-miera_preucenia <- rmse_test$.estimate - rmse_train$.estimate
-
-```
 
 **Zistenie:** RMSE na tréningových dátach je
 `r fmt(rmse_train$.estimate, 2)` a na testovacích
@@ -1678,6 +1784,8 @@ len päť prediktorov a vyše 300 pozorovaní, takže pri našom časovom
 rozdelení je v rozdiele skôr **zmena vzťahov v čase** (test tvoria
 novšie roky). Testovacia RMSE je poctivejší odhad toho, o koľko bodov sa
 model typicky pomýli pri novom roku.
+
+- check rozdiel medianov nie je ziadny
 
 Medián Giniho koeficientu je v tréningu
 `r fmt(median(DF_train$gini_index), 1)` a v teste
@@ -1745,12 +1853,15 @@ funkcií: `prep()` recept „natrénuje“ (vypočíta priemery a smerodajné
 odchýlky z tréningových dát) a `bake(new_data = NULL)` vráti spracované
 tréningové dáta.
 
+- nemusime sa k tomu vyjadrovat explicitne a nadlho, iba ze aha nase
+  data su standardizovane (vsetky okrem zavislej premennej)
+
 ```{r}
 #| label: recept
 #| eval: false
 #| code-summary: "Recept a špecifikácie modelov"
 
-# čo recept urobí s dátami - nechat ci dat prec?
+# prep() vypočíta priemery a smerodajné odchýlky z tréningu, bake() vráti spracované dáta
 recept_m2 |>
  prep() |>
  bake(new_data = NULL) |>
@@ -1761,10 +1872,13 @@ recept_m2 |>
 nuly (kladné = nad priemerom tréningu), z krajiny vznikli umelé premenné
 (napr. `country_Slovakia`), tiež štandardizované. Giniho index zostal v
 pôvodných bodoch, lebo je to závislá premenná. Regularizované modely
-dostávajú plný recept, aby ich bolo možné férovo porovnať s obyčajnou
-regresiou na tých istých prediktoroch (`wf_plny_lm`).
+(Ridge) dostávajú recept M3 (so vsetkymi premennymi), aby ich bolo možné
+férovo porovnať s obyčajnou regresiou na tých istých prediktoroch
+(`wf_m3`).
 
-**Špeficikácia modelov**
+**Špeficikácia modelov:** obyčajná regresia (engine `lm`) a tri
+regularizované modely (engine `glmnet`), v ktorých sa penalizácia (a pri
+elastic net aj `mixture`) ladí. Workflow spája recept a model.
 
 ```{r}
 
@@ -1774,14 +1888,6 @@ lm_spec <- linear_reg() |>
 
 # ridge, penalizácia sa ladí
 ridge_spec <- linear_reg(penalty = tune(), mixture = 0) |>     
-  set_engine("glmnet")
-
-# LASSO, penalizácia sa ladí
-lasso_spec <- linear_reg(penalty = tune(), mixture = 1) |>      
-  set_engine("glmnet")
-
-# elastic net, ladia sa oba
-enet_spec <- linear_reg(penalty = tune(), mixture = tune()) |>  
   set_engine("glmnet")
 ```
 
@@ -1802,19 +1908,16 @@ wf_m3 <- workflow() |>
   add_recipe(recept_m3) |> 
   add_model(lm_spec)
 
-ridge_wf <- workflow() |> 
+ridge_wf1 <- workflow() |> 
+  add_recipe(recept_m1) |> 
+  add_model(ridge_spec)
+
+ridge_wf3 <- workflow() |> 
   add_recipe(recept_m3) |> 
   add_model(ridge_spec)
 
-lasso_wf <- workflow() |> 
-  add_recipe(recept_m3) |> 
-  add_model(lasso_spec)
-
-enet_wf <- workflow() |> 
-  add_recipe(recept_m3) |> 
-  add_model(enet_spec)
-
 regresne_metriky <- metric_set(rmse, mae, rsq)   # metriky pre krížovú validáciu
+
 ```
 
 ## Naivný základ - N
@@ -1822,55 +1925,40 @@ regresne_metriky <- metric_set(rmse, mae, rsq)   # metriky pre krížovú valid�
 *TODO: priemer z trénovacej vzorky (a prípadne posledná hodnota
 krajiny).*
 
-Naivný základ je laťka: model, ktorý ju neprekoná, nemá pre predikciu
-zmysel (prednáška 10, blok 4.2). Zadanie pripúšťa priemer alebo poslednú
-hodnotu, počítame oba:
+preco sme vybrali priemer spytat sa pre istotu
 
-1.  **priemer** Giniho indexu z tréningovej vzorky: rovnaká predikcia
-    pre všetky krajiny a roky,
-2.  **posledná pozorovaná hodnota krajiny**: Gini krajiny v roku 2021
-    použijeme ako predikciu pre roky 2022–2024. Keďže Gini je veľmi
-    perzistentný (korelácia s minulým rokom `r fmt(kor_lag, 2)`), je to
-    veľmi náročný základ.
+Naivný základ je laťka; model, ktorý ju neprekoná, nemá pre predikciu
+zmysel (prednáška 10, blok 4.2). vybrali sme priemer Giniho indexu z
+tréningovej vzorky (rovnaká predikcia pre všetky krajiny a roky).
 
 Predikcie pre testovaciu množinu pripravíme teraz, vyhodnotíme ich až v
 porovnaní modelov spolu s ostatnými modelmi.
 
 ```{r}
 #| label: naivny_zaklad
-#| code-summary: "Naivný základ: priemer a posledná hodnota krajiny"
+#| code-summary: "Naivný základ: priemer"
 
-# naivný základ 1: priemer Gini z tréningovej vzorky
+# naivný základ: priemer Gini z tréningovej vzorky
 priemer_train <- mean(DF_train$gini_index)
-priemer_train
 
-# naivný základ 2: Gini každej krajiny v poslednom roku tréningu (2021)
-posledna_hodnota <- DF_train |>
-  filter(year == max(year)) |>                 # posledný rok tréningu
-  select(country, posledna = gini_index)       # krajina a jej posledná známa hodnota
-
-# testovacie dáta + predikcie oboch naivných základov
+# testovacie dáta + predikcia naivného základu
 predikcie_test <- DF_test |>
-  left_join(posledna_hodnota, by = join_by(country)) |>   # ku každej krajine jej hodnota z roku 2021
-  mutate(pred_priemer  = priemer_train,                  # rovnaká predikcia pre všetkých
-         pred_posledna = posledna)                       # posledná známa hodnota krajiny
+  mutate(pred_priemer  = priemer_train) # rovnaká predikcia pre všetkých
+ 
 ```
 
 **Zistenie:** priemerný Giniho index v tréningovej vzorke je
 `r fmt(priemer_train, 1)` bodu; to je predikcia prvého naivného základu
-pre každú krajinu. Druhý základ predpovedá každej krajine jej vlastnú
-hodnotu z roku 2021 (Slovensko:
-`r fmt(posledna_hodnota$posledna[je_sk(posledna_hodnota$country)], 1)`).
-Keďže rozdiely medzi krajinami tvoria `r fmt(100 * podiel_medzi, 0)` %
-variability, model bez informácie o krajine (M1) bude mať problém
-prekonať práve druhý základ.
+pre každú krajinu.
+
+**posledny model najlepsi model, zavisi aj od krajiny - dopiseme**
 
 ## Lineárna regresia
 
 Lineárne modely M1 až M3 hodnotíme **10-násobnou krížovou validáciou**
-len na tréningových dátach (prednáška 8, blok 4). Zloženia sú náhodné
-ako v prednáške. Tie isté krajiny sú však v tréningu v susedných rokoch,
-takže chyba z krížovej validácie bude skôr optimistická; poctivé
+len na tréningových dátach (prednáška 8, blok 4). Zloženia (foldy) sú
+náhodné ako v prednáške. Tie isté krajiny sú však v tréningu v susedných
+rokoch, takže chyba z krížovej validácie bude skôr optimistická; poctivé
 porovnanie dá až testovacia množina.
 
 ```{r}
@@ -1899,8 +1987,15 @@ cv_rsq_m1  <- cv_lm |> filter(model == "pred_m1", .metric == "rsq")
 cv_rsq_m2  <- cv_lm |> filter(model == "pred_m2", .metric == "rsq")
 ```
 
+**capnut interpretaciu zistenia**
+
 Ako veľmi sa chyba hlavného modelu M1 líši medzi zloženiami, ukáže
 výstup bez zhrnutia (prednáška 8, blok 4.2).
+
+chyba závisí od toho, ktore krajiny a pozorovania padli do odloženého
+zloženia (stačí jedna hviezda s mimoriadnym Gini indexom). Preto sa
+spoliehame na priemer cez zloženia, nie na jedno rozdelenie. rovnake
+priemery v tabulke btw.
 
 ```{r}
 #| label: linearna_regresia_zlozenia
@@ -1915,14 +2010,26 @@ collect_metrics(cv_m1, summarize = FALSE) |>   # jeden riadok za zloženie a met
        x = "Zloženie krížovej validácie", y = "RMSE (body Giniho indexu)")
 ```
 
-Modely potom odhadneme na celej tréningovej množine. Pri hlavnom modeli
-M1 sa pozrieme na štandardizované koeficienty (prednáška 8, blok 3.3).
+Krížová validácia slúžila len na **odhad chyby a výber modelu**: v
+každom zložení vznikol iný, dočasný model. Na koeficienty a na predikciu
+testovacej vzorky potrebujeme jeden model odhadnutý zo všetkých
+tréningových dát, preto každý workflow ešte raz odhadneme funkciou
+`fit()` na celej tréningovej množine (prednáška 8, blok 4). Pri hlavnom
+modeli M1 sa pozrieme na štandardizované koeficienty (prednáška 8, blok
+3.3).
+
+- naco sme robili foldy ked teraz ideme robit toto, asi to proste berie
+  do uvahy len standardizaciu
+
+- preco je ln hdp a ln hdp 2 take iste absolutne hodnoty, ked jedno je
+  mocnina
 
 ```{r}
 #| label: linearna_regresia_fit
 #| code-summary: "Odhad lineárnych modelov na tréningu a koeficienty M1"
 
-fit_m1 <- fit(wf_m1, data = DF_train)
+# presunula by som to hore
+fit_m1 <- fit(wf_m1, data = DF_train) 
 fit_m2 <- fit(wf_m2, data = DF_train)
 fit_m3 <- fit(wf_m3, data = DF_train)
 
@@ -1931,7 +2038,14 @@ koef_m1 <- tidy(fit_m1) |>
   filter(term != "(Intercept)") |>
   arrange(desc(abs(estimate)))
 koef_m1
+
+koef_m3 <- tidy(fit_m3) |>
+  filter(term != "(Intercept)") |>
+  arrange(desc(abs(estimate)))
+koef_m3
 ```
+
+upravit
 
 **Zistenie:** hlavný model M1 (bez informácie o krajine) má v krížovej
 validácii RMSE `r fmt(cv_rmse_m1$mean, 2)` bodu (štandardná chyba
@@ -1940,24 +2054,35 @@ Model s indikátormi krajín M2 má RMSE `r fmt(cv_rmse_m2$mean, 2)` a
 $R^2$ = `r fmt(cv_rsq_m2$mean, 2)`, teda
 `r if_else(cv_rmse_m1$mean - cv_rmse_m2$mean > cv_rmse_m1$std_err, "zreteľne nižšiu chybu (rozdiel je väčší ako jedna štandardná chyba)", "nie zreteľne nižšiu chybu (rozdiel je menší ako jedna štandardná chyba)")`.
 To zodpovedá bodu 1 Záverov z EDA: veľkú časť nerovnosti vysvetľuje
-samotná príslušnosť ku krajine. Pridanie výdavkov na zdravotníctvo (M3,
-RMSE `r fmt(cv_rmse_m3$mean, 2)`)
-`r if_else(abs(cv_rmse_m3$mean - cv_rmse_m2$mean) < cv_rmse_m2$std_err, "predikciu výrazne nemení, takže doplnené hodnoty za rok 2024 výsledky neovplyvňujú", "chybu zmení o viac ako jednu štandardnú chybu, preto výsledky s touto premennou čítame opatrne (doplnené hodnoty za rok 2024)")`.
+samotná príslušnosť ku krajine. Indikátory krajín zachytávajú stálu
+úroveň nerovnosti každej krajiny (inštitúcie, daňový systém, trh práce),
+preto koeficienty ostatných premenných v M2 a M3 opisujú už len **zmeny
+v rámci krajiny v čase**, nie rozdiely medzi krajinami.
+
+Model M3 pridáva výdavky na zdravotníctvo a má RMSE
+`r fmt(cv_rmse_m3$mean, 2)` (štandardná chyba
+`r fmt(cv_rmse_m3$std_err, 2)`).
+`r if_else(cv_rmse_m2$mean - cv_rmse_m3$mean > cv_rmse_m2$std_err, "Zlepšenie oproti M2 je väčšie ako jedna štandardná chyba, výdavky na zdravotníctvo teda k predikcii niečo pridávajú. Ich hodnoty za rok 2024 sú však doplnené (posledná známa hodnota), preto tento prínos čítame opatrne.", "Rozdiel oproti M2 je menší ako jedna štandardná chyba, výdavky na zdravotníctvo teda predikciu zreteľne nezlepšujú. Nízku chybu M3 treba pripísať najmä indikátorom krajín, ktoré má spoločné s M2, nie výdavkom na zdravotníctvo.")`
+
 Najväčší štandardizovaný koeficient v M1 má premenná `r koef_m1$term[1]`
 (`r fmt(koef_m1$estimate[1], 2)` bodu na jednu smerodajnú odchýlku).
-Koeficienty ln HDP a (ln HDP)² sú však navzájom silno korelované, preto
-ich jednotlivo neinterpretujeme; formálny test hypotéz robíme v
-poslednej podkapitole.
+Koeficienty pri ln HDP a (ln HDP)² vychádzajú veľké, s opačným
+znamienkom a podobnou absolútnou hodnotou. Dôvod: v rozsahu HDP krajín
+EÚ je (ln HDP)² takmer lineárnou funkciou ln HDP (korelácia
+`r fmt(kor_ln_gdp, 3)`), model teda účinok rozdelí medzi dve takmer
+rovnaké premenné a ich efekty sa navzájom vyrovnávajú. Preto ich
+jednotlivo neinterpretujeme; tvar Kuznetsovej krivky testujeme v
+podkapitole Overenie hypotéz o vzťahoch.
 
-## Regularizovaný model (LASSO / ridge / elastic net)
+## Regularizovaný model (ridge)
 
 Plný recept M3 má s indikátormi krajín vyše 30 prediktorov, ktoré sú
 navzájom prepojené (EDA, bod 5), preto skúšame regularizáciu. Postup je
 podľa prednášky 8, bloky 5–7: penalizáciu ladíme mriežkou a krížovou
 validáciou na tých istých zloženiach ako lineárne modely. Giniho index
-má malú mierku (chyby okolo niekoľkých bodov, plat v prednáške stovky
-tis. USD), preto mriežky posúvame k menším hodnotám penalizácie. Minimum
-RMSE nesmie ležať na okraji mriežky, inak treba rozsah rozšíriť.
+má malú mierku (chyby okolo niekoľkých bodov), preto mriežky posúvame k
+menším hodnotám penalizácie. Minimum RMSE nesmie ležať na okraji
+mriežky, inak treba rozsah rozšíriť.
 
 ```{r}
 #| label: ladenie
@@ -1972,22 +2097,29 @@ RMSE nesmie ležať na okraji mriežky, inak treba rozsah rozšíriť.
 #| label: ridge
 #| code-summary: "Ridge: ladenie penalizácie"
 
-ridge_grid <- grid_regular(penalty(range = c(-3, 2)), levels = 30)   # 30 hodnôt od 0,001 do 100
+# grid ostava stale rovnaky pri kazdom modeli?
+ridge_grid <- grid_regular(penalty(range = c(-3, 2)), 
+                           levels = 30)   # 30 hodnôt od 0,001 do 100
 
-ridge_res <- tune_grid(
-  ridge_wf,                         # workflow s penalty = tune()
-  resamples = DF_folds,             # tie isté zloženia ako pri lineárnej regresii
-  grid = ridge_grid,
-  metrics = regresne_metriky
-)
-autoplot(ridge_res)                 # RMSE, MAE a R² podľa penalizácie
+# ridge s prediktormi M1 (bez krajín), len pre porovnanie v grafe
+ridge_res1 <- tune_grid(ridge_wf1, # workflow s penalty = tune()
+                       resamples = DF_folds, # tie isté zloženia ako pri LM
+                       grid = ridge_grid,
+                       metrics = regresne_metriky)
+autoplot(ridge_res1) # RMSE, MAE a R² podľa penalizácie
+show_best(ridge_res1, metric = "rmse", n = 3)
 
-show_best(ridge_res, metric = "rmse", n = 3)
-ridge_best <- select_best(ridge_res, metric = "rmse")   # penalizácia s najnižšou RMSE
-ridge_best
+# ridge s prediktormi M3
+ridge_res3 <- tune_grid(ridge_wf3,
+                        resamples = DF_folds,
+                        grid = ridge_grid,
+                        metrics = regresne_metriky)
+show_best(ridge_res3, metric = "rmse", n = 3) # mensia chyba metriky rmse
+# berieme iba z trojky lebo iverall mala lepsie vysledky ako M1?
+ridge_best3 <- select_best(ridge_res3, metric = "rmse") # penalizácia s najnižšou RMSE
 
 # finálny ridge na celej tréningovej množine
-ridge_final <- finalize_workflow(ridge_wf, ridge_best) |>
+ridge_final <- finalize_workflow(ridge_wf3, ridge_best3) |>
   fit(data = DF_train)
 
 # cesta koeficientov: ako sa koeficienty menia s penalizáciou (prednáška 8, blok 5.2)
@@ -2001,74 +2133,15 @@ ridge_final |>
   labs(title = "S rastúcou penalizáciou ridge zmenšuje všetky koeficienty k nule",
        x = "Penalizácia λ (logaritmická mierka)",
        y = "Koeficient (štandardizovaný prediktor)")
+
 ```
 
-```{r}
-#| label: lasso
-#| code-summary: "LASSO: ladenie penalizácie a vybrané premenné"
-
-lasso_grid <- grid_regular(penalty(range = c(-3, 1)), levels = 30)   # 30 hodnôt od 0,001 do 10
-
-lasso_res <- tune_grid(
-  lasso_wf,
-  resamples = DF_folds,
-  grid = lasso_grid,
-  metrics = regresne_metriky
-)
-autoplot(lasso_res)
-
-lasso_best <- select_best(lasso_res, metric = "rmse")                            # najnižšia RMSE
-lasso_1se  <- select_by_one_std_err(lasso_res, desc(penalty), metric = "rmse")   # najjednoduchší model do 1 štandardnej chyby
-lasso_best$penalty
-lasso_1se$penalty
-
-# finálny LASSO s penalizáciou podľa pravidla jednej štandardnej chyby
-lasso_final <- finalize_workflow(lasso_wf, lasso_1se) |>
-  fit(data = DF_train)
-
-koef_lasso <- tidy(lasso_final) |>
-  filter(term != "(Intercept)")
-
-# počet nulových a nenulových koeficientov
-lasso_pocty <- koef_lasso |>
-  summarise(pocet_prediktorov = n(),
-            nulove   = sum(estimate == 0),     # koeficienty presne rovné nule
-            nenulove = sum(estimate != 0))
-lasso_pocty
-
-# premenné, ktoré v modeli zostali
-koef_lasso |>
-  filter(estimate != 0) |>
-  arrange(desc(abs(estimate)))
-
-# ekonomické premenné (bez indikátorov krajín) a ich koeficienty
-koef_lasso_ekon <- koef_lasso |>
-  filter(term == "ln_gdp" | term == "ln_gdp_2" | term == "social_exp" |
-           term == "education" | term == "unemp" | term == "health_exp")
-koef_lasso_ekon
-```
-
-```{r}
-#| label: elastic_net
-#| code-summary: "Elastic net: ladenie dvoch hyperparametrov"
-
-enet_grid <- grid_regular(penalty(range = c(-3, 1)), mixture(), levels = c(20, 5))   # 20 × 5 = 100 kombinácií
-nrow(enet_grid)
-
-enet_res <- tune_grid(
-  enet_wf,
-  resamples = DF_folds,
-  grid = enet_grid,
-  metrics = regresne_metriky
-)
-autoplot(enet_res, metric = "rmse")   # jedna čiara pre každú hodnotu mixture
-
-enet_best <- select_best(enet_res, metric = "rmse")   # najlepšia kombinácia penalizácie a mixture
-enet_best
-
-enet_final <- finalize_workflow(enet_wf, enet_best) |>
-  fit(data = DF_train)
-```
+**Zistenie:** najnižšiu RMSE v krížovej validácii má ridge pri
+penalizácii λ = `r fmt(ridge_best3$penalty, 3)` (RMSE
+`r fmt(show_best(ridge_res3, metric = "rmse", n = 1)$mean, 3)` bodu).
+`r if_else(ridge_best3$penalty == min(ridge_grid$penalty), "Optimum leží na dolnom okraji mriežky, teda pri takmer nulovej penalizácii: ridge sa tu správa takmer ako obyčajná regresia a penalizácia predikcii nepomáha.", if_else(ridge_best3$penalty == max(ridge_grid$penalty), "Optimum leží na hornom okraji mriežky, rozsah penalizácie by bolo treba rozšíriť.", "Optimum leží vnútri mriežky, rozsah penalizácie je teda zvolený dostatočne."))`
+Na grafe cesty koeficientov vidno, že s rastúcou penalizáciou sa všetky
+koeficienty zmenšujú k nule, ale žiadny nie je presne nulový.
 
 ### Porovnanie modelov podľa krížovej validácie
 
@@ -2082,26 +2155,16 @@ možno porovnať priamo (prednáška 8, blok 7.2).
 # čitateľné názvy modelov (výber z pomenovaného vektora, ako v prednáške 10)
 nazvy_modelov <- c(
   pred_priemer  = "Naivný: priemer z tréningu",
-  pred_posledna = "Naivný: posledná hodnota krajiny",
-  pred_m0       = "M0: len HDP",
-  pred_m1_bez_u = "M1 bez nezamestnanosti",
   pred_m1       = "M1: hlavný model",
   pred_m2       = "M2: M1 + krajiny",
   pred_m3       = "M3: M2 + zdravotníctvo",
-  pred_ridge    = "Ridge (prediktory M3)",
-  pred_lasso    = "LASSO (prediktory M3)",
-  pred_enet     = "Elastic net (prediktory M3)"
-)
+  pred_ridge    = "Ridge (prediktory M3)")
 
 cv_tabulka <- bind_rows(
-  pred_m0       = collect_metrics(cv_m0) |> filter(.metric == "rmse"),
-  pred_m1_bez_u = collect_metrics(cv_m1_bez_u) |> filter(.metric == "rmse"),
   pred_m1       = collect_metrics(cv_m1) |> filter(.metric == "rmse"),
   pred_m2       = collect_metrics(cv_m2) |> filter(.metric == "rmse"),
   pred_m3       = collect_metrics(cv_m3) |> filter(.metric == "rmse"),
-  pred_ridge    = show_best(ridge_res, metric = "rmse", n = 1),
-  pred_lasso    = show_best(lasso_res, metric = "rmse", n = 1),
-  pred_enet     = show_best(enet_res, metric = "rmse", n = 1),
+  pred_ridge    = show_best(ridge_res3, metric = "rmse", n = 1),
   .id = "model"
 ) |>
   select(model, mean, std_err) |>
@@ -2113,60 +2176,75 @@ cv_tabulka |>
                col.names = c("Model", "RMSE (krížová validácia)", "Štandardná chyba"))
 
 najlepsi_cv <- slice_min(cv_tabulka, mean, n = 1)    # model s najnižšou RMSE v krížovej validácii
+najlepsi_cv
 
-# ekonomické premenné, ktoré LASSO ponechalo, ako jeden text
-lasso_ekon_text <- paste(filter(koef_lasso_ekon, estimate != 0)$term, collapse = ", ")   # MIMO PREDNÁŠOK: paste(collapse = ) spojí názvy do jedného textu
-cv_m3_ols   <- cv_tabulka |> filter(model == "pred_m3")
+# MIMO PREDNÁŠOK: paste(collapse = ) spojí názvy do jedného textu
+cv_m3_ols <- cv_tabulka |> filter(model == "pred_m3")
+cv_ridge  <- cv_tabulka |> filter(model == "pred_ridge")
+
 ```
 
-**Zistenie:** LASSO podľa pravidla jednej štandardnej chyby ponechalo
-`r lasso_pocty$nenulove` z `r lasso_pocty$pocet_prediktorov`
-prediktorov. Z ekonomických premenných zostali:
-`r if_else(lasso_ekon_text == "", "žiadna", lasso_ekon_text)`. Elastic
-net vybral mixture = `r fmt(enet_best$mixture, 2)`
-(`r if_else(enet_best$mixture == 0, "čistý ridge", if_else(enet_best$mixture == 1, "čisté LASSO", "zmes ridge a LASSO"))`).
-Najnižšiu RMSE v krížovej validácii má model
+**Zistenie:** najnižšiu RMSE v krížovej validácii má model
 „`r nazvy_modelov[najlepsi_cv$model]`“ (`r fmt(najlepsi_cv$mean, 3)`,
-štandardná chyba `r fmt(najlepsi_cv$std_err, 3)`); obyčajná regresia s
-rovnakými prediktormi (M3) má `r fmt(cv_m3_ols$mean, 3)`.
-`r if_else(cv_m3_ols$mean - najlepsi_cv$mean < cv_m3_ols$std_err, "Rozdiel je menší ako jedna štandardná chyba, krížová validácia teda nepreukázala, že by regularizácia predikovala lepšie. Model preto volíme podľa iného kritéria: obyčajnú regresiu pre interpretáciu, LASSO pre menší počet premenných (prednáška 8, blok 7.2).", "Rozdiel je väčší ako jedna štandardná chyba, regularizácia teda pri korelovaných prediktoroch predikciu zlepšila.")`
-Koeficienty LASSO nemajú štandardné chyby ani p-hodnoty, preto ich
-nečítame ako test významnosti (prednáška 8, blok 6, POZOR).
+štandardná chyba `r fmt(najlepsi_cv$std_err, 3)`). **Tento model
+vyberáme ako finálny**; testovacia vzorka v ďalšej podkapitole výber
+nemení, len nezávisle odhadne jeho chybu na nových rokoch. Obyčajná
+regresia M3 má RMSE `r fmt(cv_m3_ols$mean, 3)`, ridge s rovnakými
+prediktormi `r fmt(cv_ridge$mean, 3)`.
+`r if_else(abs(cv_m3_ols$mean - cv_ridge$mean) < cv_m3_ols$std_err, "Rozdiel medzi nimi je menší ako jedna štandardná chyba, regularizácia teda predikciu presvedčivo nezlepšila ani nezhoršila; pre interpretáciu je jednoduchšia obyčajná regresia.", if_else(cv_ridge$mean < cv_m3_ols$mean, "Ridge má nižšiu chybu o viac ako jednu štandardnú chybu, penalizácia teda pri korelovaných prediktoroch pomohla.", "Obyčajná regresia má nižšiu chybu o viac ako jednu štandardnú chybu, penalizácia teda koeficienty zmenšila viac, než bolo pre predikciu užitočné."))`
 
-## Porovnanie modelov na testovacej vzorke
+Z regularizovaných modelov sme zvolili **ridge**, lebo nechceme
+vyraďovať premenné: všetky prediktory vychádzajú z hypotéz a potrebujeme
+ich koeficienty. Ridge koeficienty len zmenšuje k nule, kým LASSO (a
+elastic net s mixture \> 0) by niektoré, napr. jednu z dvojice ln HDP a
+(ln HDP)², úplne vynulovalo, a tým by sa stratil kvadratický tvar
+Kuznetsovej krivky. Koeficienty ridge nemajú štandardné chyby ani
+p-hodnoty, preto ich nečítame ako test významnosti (prednáška 8, blok 6,
+POZOR).
+
+- nechceli sme vyhadzovat premenne preto ano ridge a nie lasso
+
+- preco nie elastic
+
+## Finálny model na testovacej vzorke
 
 *TODO: tabuľka metrík všetkých modelov + graf skutočných vs.
 predikovaných hodnôt. Uložiť výsledky do `data/` (.rds) pre dashboard.*
 
 Testovaciu množinu teraz použijeme prvý a jediný raz, naraz pre všetky
-modely aj oba naivné základy, a porovnáme ich vopred zvolenou metrikou
-RMSE (doplnkovo MAE). Postup je ako v prednáške 10 (blok 4.2): predikcie
-dáme do stĺpcov `pred_…`, funkciou `pivot_longer()` ich zložíme pod seba
-a chyby vypočítame v jednom `summarise()` s `.by`. Model vyberáme podľa
-krížovej validácie, test slúži ako nezávislý odhad chyby na nových
-rokoch.
+modely aj oba naivné základy,
+
+a porovnáme ich vopred zvolenou metrikou RMSE (doplnkovo MAE). Postup je
+ako v prednáške 10 (blok 4.2): predikcie dáme do stĺpcov `pred_…`,
+funkciou `pivot_longer()` ich zložíme pod seba a chyby vypočítame v
+jednom `summarise()` s `.by`. Model vyberáme podľa krížovej validácie,
+test slúži ako nezávislý odhad chyby na nových rokoch.
 
 ```{r}
-#| label: porovnanie_test
-#| code-summary: "Porovnanie všetkých modelov na testovacej vzorke"
+#| label: finalny_test
+#| code-summary: "Finálny model M3 na testovacej vzorke"
 
-# predikcie všetkých modelov pre testovacie roky
-# predict() pre workflow vráti tabuľku so stĺpcom .pred, $.pred z nej vyberie stĺpec
+# objekt rozdelenia z našich dvoch množín (časové delenie, nie initial_split)
+split_cas <- make_splits(DF_train, DF_test)   # MIMO PREDNÁŠOK: make_splits() – rozdelenie z hotových množín
+
+# finálny model: odhad na celom tréningu + prvé a jediné použitie testu (prednáška 8, blok 7.3)
+final_m3 <- last_fit(wf_m3, split = split_cas, metrics = regresne_metriky)
+collect_metrics(final_m3)   # RMSE, MAE a R² finálneho modelu na testovacej množine
+
+# collect_predictions() vráti testovacie dáta so stĺpcom .pred; .row = poradie riadku
+pred_final <- collect_predictions(final_m3) |>
+  arrange(.row)
+all.equal(pred_final$gini_index, predikcie_test$gini_index)   # MIMO PREDNÁŠOK: kontrola poradia riadkov, má vrátiť TRUE
+
+# predikcie M3 pridáme k naivnému priemeru
 predikcie_test <- predikcie_test |>
-  mutate(pred_m0       = predict(fit_m0, new_data = DF_test)$.pred,
-         pred_m1_bez_u = predict(fit_m1_bez_u, new_data = DF_test)$.pred,
-         pred_m1       = predict(fit_m1, new_data = DF_test)$.pred,
-         pred_m2       = predict(fit_m2, new_data = DF_test)$.pred,
-         pred_m3       = predict(fit_m3, new_data = DF_test)$.pred,
-         pred_ridge    = predict(ridge_final, new_data = DF_test)$.pred,
-         pred_lasso    = predict(lasso_final, new_data = DF_test)$.pred,
-         pred_enet     = predict(enet_final, new_data = DF_test)$.pred)
+  mutate(pred_m3 = pred_final$.pred)
 
 # predikcie pod seba: jeden riadok = krajina × rok × model
 predikcie_dlhe <- predikcie_test |>
   pivot_longer(starts_with("pred_"), names_to = "model", values_to = "predikcia")
 
-# RMSE a MAE pre každý model zvlášť (vzorce z prednášky 10)
+# RMSE a MAE: finálny model a naivný základ (vzorce z prednášky 10)
 metriky_test <- predikcie_dlhe |>
   summarise(rmse = sqrt(mean((gini_index - predikcia)^2)),   # odmocnina z priemeru štvorcov chýb
             mae  = mean(abs(gini_index - predikcia)),         # priemer absolútnych chýb
@@ -2179,47 +2257,37 @@ metriky_test |>
                col.names = c("Model", "RMSE (test 2022–2024)", "MAE (test 2022–2024)"))
 
 # hodnoty pre texty
-najlepsi_test <- slice_min(metriky_test, rmse, n = 1)
-test_vybrany  <- metriky_test |> filter(model == najlepsi_cv$model)
-test_priemer  <- metriky_test |> filter(model == "pred_priemer")
-test_posledna <- metriky_test |> filter(model == "pred_posledna")
-test_m0       <- metriky_test |> filter(model == "pred_m0")
-test_m1_bez_u <- metriky_test |> filter(model == "pred_m1_bez_u")
-test_m1       <- metriky_test |> filter(model == "pred_m1")
-test_m2       <- metriky_test |> filter(model == "pred_m2")
+test_m3      <- metriky_test |> filter(model == "pred_m3")
+test_priemer <- metriky_test |> filter(model == "pred_priemer")
+test_rsq_m3  <- collect_metrics(final_m3) |> filter(.metric == "rsq")
 ```
 
 ```{r}
-#| label: porovnanie_test_graf
-#| code-summary: "Skutočné a predikované hodnoty na testovacej vzorke"
+#| label: finalny_test_graf
+#| code-summary: "Skutočné a predikované hodnoty finálneho modelu na testovacej vzorke"
 
-# skutočné vs. predikované hodnoty: model vybraný krížovou validáciou a posledná hodnota krajiny
+# skutočné vs. predikované hodnoty finálneho modelu M3
 predikcie_dlhe |>
-  filter(model == najlepsi_cv$model | model == "pred_posledna") |>
-  mutate(model = unname(nazvy_modelov[model])) |>
+  filter(model == "pred_m3") |>
   ggplot(aes(x = predikcia, y = gini_index)) +
   geom_point(alpha = 0.6) +
   geom_abline(slope = 1, intercept = 0, linetype = "dashed") +   # diagonála: skutočnosť = predikcia
-  facet_wrap(~model) +                                           # MIMO PREDNÁŠOK 6/8/10: facet_wrap() – jeden panel pre každý model (ako v EDA kostry)
-  labs(title = nadpis(paste0("Na rokoch 2022–2024 sa model „", nazvy_modelov[najlepsi_cv$model],
-                             "“ mýli o ", fmt(test_vybrany$rmse, 2),
-                             " bodu, posledná hodnota krajiny o ", fmt(test_posledna$rmse, 2))),
+  labs(title = nadpis(paste0("Na rokoch 2022–2024 sa M3 mýli typicky o ", fmt(test_m3$rmse, 2),
+                             " bodu, naivný priemer o ", fmt(test_priemer$rmse, 2))),
        subtitle = "Body na prerušovanej čiare sú presné predikcie",
        x = "Predikovaný Giniho index (0–100)",
        y = "Skutočný Giniho index (0–100)")
 ```
 
-**Zistenie:** na testovacej vzorke (roky 2022–2024) má najnižšiu RMSE
-„`r nazvy_modelov[najlepsi_test$model]`“ (`r fmt(najlepsi_test$rmse, 2)`
-bodu, MAE `r fmt(najlepsi_test$mae, 2)`). Model vybraný krížovou
-validáciou („`r nazvy_modelov[najlepsi_cv$model]`“) má RMSE
-`r fmt(test_vybrany$rmse, 2)`, hlavný model bez krajín M1
-`r fmt(test_m1$rmse, 2)`, naivný priemer `r fmt(test_priemer$rmse, 2)` a
-naivná posledná hodnota krajiny `r fmt(test_posledna$rmse, 2)`.
-`r if_else(test_m1$rmse < test_priemer$rmse, "Model M1 je lepší ako priemer, ekonomické premenné teda o úrovni nerovnosti niečo hovoria.", "Model M1 neprekonal ani priemer z tréningu: ekonomické premenné bez informácie o krajine úroveň nerovnosti v nových rokoch nepredpovedajú.")`
-`r if_else(test_vybrany$rmse < test_posledna$rmse, "Vybraný model prekonal aj náročný naivný základ (poslednú hodnotu krajiny).", "Vybraný model neprekonal poslednú hodnotu krajiny: na predikciu Gini na 1 až 3 roky dopredu stačí poznať jeho súčasnú hodnotu. Ekonomické premenné preto prinášajú najmä vysvetlenie rozdielov medzi krajinami (hypotézy nižšie), nie presnejšiu krátkodobú prognózu.")`
+**Zistenie:** finálny model M3 sa na rokoch 2022–2024 mýli typicky o
+`r fmt(test_m3$rmse, 2)` bodu Giniho indexu (MAE
+`r fmt(test_m3$mae, 2)`, $R^2$ = `r fmt(test_rsq_m3$.estimate, 2)`). V
+krížovej validácii mal RMSE `r fmt(cv_m3_ols$mean, 2)`,
+`r if_else(test_m3$rmse > cv_m3_ols$mean + 2 * cv_m3_ols$std_err, "na teste je chyba teda zreteľne vyššia; to zodpovedá tomu, že krížová validácia s náhodnými zloženiami pri paneli chybu podhodnocuje a test tvoria novšie roky.", "test teda odhad z krížovej validácie v zásade potvrdil.")`
+Naivný priemer z tréningu sa mýli o `r fmt(test_priemer$rmse, 2)` bodu.
+`r if_else(test_m3$rmse < test_priemer$rmse, paste0("Finálny model znížil chybu oproti naivnému priemeru o ", fmt(100 * (1 - test_m3$rmse / test_priemer$rmse), 0), " %."), "Finálny model neprekonal naivný priemer, na predikciu teda nie je vhodný.")`
 Testovacia množina má len `r nrow(DF_test)` pozorovaní (27 krajín × 3
-roky), preto je aj toto porovnanie zaťažené náhodou, a chyba platí pre
+roky), preto je aj tento odhad zaťažený náhodou a chyba platí pre
 obdobie podobné rokom 2010–2021 (prednáška 10, blok 4.3, POZOR).
 
 ### Kontrola robustnosti: bez krajín s extrémnym HDP
@@ -2230,13 +2298,30 @@ Luxemburska a Írska. Rozdelenie na tréning a test zostáva rovnaké, len z
 oboch vyradíme tieto dve krajiny. Koeficienty dáme vedľa seba funkciou
 `left_join()` (prednáška 8, blok 5.1).
 
+- M1 a / alebo aj M3: Kontrola sa pýta, či Kuznetsov tvar a efekt
+  sociálnych výdavkov nevytvorili dve krajiny s extrémnym HDP. Tieto
+  koeficienty interpretujete v M1, teda v hypotézovom modeli bez krajín,
+  kde porovnávate krajiny medzi sebou. Práve tam môžu Luxembursko a
+  Írsko ťahať krivku.
+
+- V M3 má každá krajina vlastnú umelú premennú. Luxembursko a Írsko si
+  teda svoju vysokú úroveň „odnesú“ do vlastnej konštanty a na
+  koeficienty `ln_gdp` vplývajú málo. \[Certain\] Ich vyhodenie by M3
+  skoro nezmenilo a vyzeralo by to ako robustnosť, ktorú ste v
+  skutočnosti neoverili.
+
+- kde sa spomina kontrolar robustnosti
+
+- check aj ostatnych outlierov
+
+- dovod preco LUX a IRE
+
 ```{r}
 #| label: robustnost
 #| code-summary: "Kontrola robustnosti bez Luxemburska a Írska"
 
-# tréning a test bez dvoch krajín s extrémnym HDP
+# tréning bez dvoch krajín s extrémnym HDP
 DF_train_bez <- DF_train |> filter(country != "Luxembourg", country != "Ireland")
-DF_test_bez  <- DF_test  |> filter(country != "Luxembourg", country != "Ireland")
 
 fit_m1_bez <- fit(wf_m1, data = DF_train_bez)   # M1 odhadnutý bez LU a IE
 
@@ -2246,25 +2331,34 @@ koef_bez    <- tidy(fit_m1_bez) |> select(term, bez_LU_IE = estimate)
 robust_koef <- left_join(koef_vsetky, koef_bez, by = join_by(term))
 robust_koef
 
-# chyba na teste bez LU a IE pre oba odhady
-robust_test <- bind_rows(
-  vsetky    = augment(fit_m1, new_data = DF_test_bez) |>
-    rmse(truth = gini_index, estimate = .pred),
-  bez_LU_IE = augment(fit_m1_bez, new_data = DF_test_bez) |>
-    rmse(truth = gini_index, estimate = .pred),
+# chyba M1 bez LU a IE krížovou validáciou (len tréningové dáta, test nepoužívame)
+set.seed(2026)
+folds_bez  <- vfold_cv(DF_train_bez, v = 10, strata = gini_index)
+cv_m1_bez  <- fit_resamples(wf_m1, resamples = folds_bez, metrics = regresne_metriky)
+
+robust_cv <- bind_rows(
+  vsetky    = collect_metrics(cv_m1),
+  bez_LU_IE = collect_metrics(cv_m1_bez),
   .id = "odhad"
-)
-robust_test
+) |>
+  filter(.metric == "rmse") |>
+  select(odhad, mean, std_err)
+robust_cv
 
 # zmenilo sa znamienko niektorého koeficientu?
 zmena_znamienka <- robust_koef |>
   filter(term != "(Intercept)") |>
   summarise(pocet = sum(vsetky * bez_LU_IE < 0))   # záporný súčin = koeficienty s opačným znamienkom
+
+if_else(zmena_znamienka$pocet == 0, "Žiadny koeficient nezmenil znamienko, extrémne hodnoty HDP teda závery neovládajú a logaritmovanie HDP stačilo.", paste0("Znamienko zmenilo ", zmena_znamienka$pocet, " koeficientov, výsledky pre tieto premenné sú teda citlivé na Luxembursko a Írsko a treba ich čítať opatrne."))
 ```
 
-**Zistenie:** RMSE na teste (bez LU a IE) je pri odhade zo všetkých
-krajín `r fmt(robust_test$.estimate[1], 2)` a pri odhade bez nich
-`r fmt(robust_test$.estimate[2], 2)` bodu.
+**Zistenie:** RMSE modelu M1 v krížovej validácii je so všetkými
+krajinami `r fmt(robust_cv$mean[1], 2)` a bez Luxemburska a Írska
+`r fmt(robust_cv$mean[2], 2)` bodu (štandardná chyba
+`r fmt(robust_cv$std_err[2], 2)`). Chyby sú zmerané na trochu odlišných
+dátach, preto ich čítame len orientačne; hlavnou kontrolou sú znamienka
+koeficientov.
 `r if_else(zmena_znamienka$pocet == 0, "Žiadny koeficient nezmenil znamienko, extrémne hodnoty HDP teda závery neovládajú a logaritmovanie HDP stačilo.", paste0("Znamienko zmenilo ", zmena_znamienka$pocet, " koeficientov, výsledky pre tieto premenné sú teda citlivé na Luxembursko a Írsko a treba ich čítať opatrne."))`
 
 ### Uloženie výsledkov pre dashboard
@@ -2276,17 +2370,61 @@ prednáška 10, bloky 2.4 a 4.3).
 #| label: ulozenie_vysledkov
 #| code-summary: "Uloženie výsledkov modelov pre dashboard"
 
-dir.create("data", showWarnings = FALSE)          # priečinok pre snímky (ak existuje, bez varovania)
-snimka_model <- list(
-  metriky_test = metriky_test |> mutate(model = unname(nazvy_modelov[model])),   # tabuľka RMSE a MAE
-  metriky_cv   = cv_tabulka   |> mutate(model = unname(nazvy_modelov[model])),
-  predikcie    = predikcie_dlhe |>
-    select(country, year, gini_index, model, predikcia) |>
-    mutate(model = unname(nazvy_modelov[model])),                                 # podklad pre graf skutočné × predikované
-  vybrany_model = unname(nazvy_modelov[najlepsi_cv$model]),
-  datum_snimky  = Sys.Date()                                                      # dátum vytvorenia snímky
+dir.create("data", showWarnings = FALSE) # priečinok pre snímky (ak existuje, bez varovania)
+snimka_model <- list(metriky_test = metriky_test |> 
+                       mutate(model = unname(nazvy_modelov[model])), # tab RMSE a MAE
+                     metriky_cv   = cv_tabulka   |> mutate(model = unname(nazvy_modelov[model])),
+                     predikcie = predikcie_dlhe |>
+                       select(country, year, gini_index, model, predikcia) |>
+                       mutate(model = unname(nazvy_modelov[model])),                                 # podklad pre graf skutočné × predikované
+                     vybrany_model = unname(nazvy_modelov[najlepsi_cv$model]),
+                     datum_snimky  = Sys.Date()                                                      # dátum vytvorenia snímky
 )
 saveRDS(snimka_model, file.path("data", "model_vysledky.rds"))
+```
+
+```{r}
+#| label: ulozenie_tabuliek
+#| code-summary: "Uloženie tabuliek z dát pre dashboard"
+
+rok_posledny <- max(DF_wo_na$year)   # posledný rok v dátach
+
+# tabuľka krajín v poslednom roku, zoradená od najnižšej nerovnosti
+krajiny_posledny <- DF_wo_na |>
+  filter(year == rok_posledny) |>
+  mutate(redistribucia = gini_bst - gini_index) |>   # zníženie Gini vplyvom transferov (body)
+  select(country, gini_index, gini_bst, redistribucia, social_exp, gdp, unemp) |>
+  arrange(gini_index)
+
+# kľúčové čísla pre hodnotové boxy
+kpi <- krajiny_posledny |>
+  summarise(priemer_gini          = mean(gini_index),
+            priemer_redistribucia = mean(redistribucia),
+            kor_soc_gini          = cor(social_exp, gini_index),   # korelácia v poslednom roku
+            pocet_krajin          = n())
+gini_sk   <- krajiny_posledny |> filter(country == "Slovakia")
+poradie_sk <- sum(krajiny_posledny$gini_index < gini_sk$gini_index) + 1   # 1 = najnižšia nerovnosť
+
+# vývoj priemeru EÚ-27 a Slovenska v čase
+vyvoj <- DF_wo_na |>
+  summarise(priemer_eu = mean(gini_index), .by = year) |>
+  left_join(DF_wo_na |> filter(country == "Slovakia") |> select(year, slovensko = gini_index),
+            by = join_by(year)) |>
+  arrange(year)
+
+snimka_tabulky <- list(
+  kpi          = kpi,
+  gini_sk      = gini_sk$gini_index,
+  poradie_sk   = poradie_sk,
+  rok          = rok_posledny,
+  krajiny      = krajiny_posledny,   # podklad pre tabuľku a graf sociálnych výdavkov
+  vyvoj        = vyvoj,              # podklad pre graf vývoja v čase
+  datum_snimky = Sys.Date()          # dátum vytvorenia snímky
+)
+saveRDS(snimka_tabulky, file.path("data", "dashboard_tabulky.rds"))
+
+# kontrola, či dashboard nájde obe snímky (prednáška 10, blok 6.2)
+file.exists(file.path("data", c("model_vysledky.rds", "dashboard_tabulky.rds")))
 ```
 
 ## Overenie hypotéz o vzťahoch
@@ -2311,13 +2449,167 @@ predpokladajú nezávislé rezíduá s rovnakým rozptylom (prednáška 8, blok
 1.5). V paneli sú pozorovania tej istej krajiny v čase závislé, preto
 štandardné chyby berieme s rezervou.
 
++---------------+--------------------------+--------------------------+
+| Označenie     | Hypozéza                 | Overenie hypotézy        |
++===============+==========================+==========================+
+| $H_0^1$       | Platnosť Kuznetsovej     | ŠV koeficient            |
+|               | hypotézy                 | $\beta_1 > 0$ pri        |
+|               |                          | premennej ln(HDP);       |
+|               | gtaf 5 - kvadraticka     |                          |
+|               | krivka + jej R\^2        | ŠV koeficient            |
+|               |                          | $\beta_2 < 0$ pri        |
+|               |                          | premennej \[ln(HDP)\]\^2 |
++---------------+--------------------------+--------------------------+
+| $H_0^2$       | vplyv zmeny podielu      | vyssi podiel soc         |
+|               | sociálnych výdavkov na   | vydavkov na hdp vedie k  |
+|               | HDP na hodnotu Giniho    | nizsej prijmovej         |
+|               | indexu                   | nerovnosti, podla        |
+|               |                          | koeficientu              |
+|               |                          |                          |
+|               |                          | porovnanie hranicneho    |
+|               |                          | efektu na 1% hdp         |
++---------------+--------------------------+--------------------------+
+| $H_0^3$       | zvysenie predikcnej      | alternativny model ma    |
+|               | presnosti po zavedeni    | nizsie RMSE a MAE a tak  |
+|               | country a zdravotne      |                          |
+|               |                          |                          |
+|               | graf 3.7.9 premenne      |                          |
+|               | suvisia s Ginim          |                          |
+|               |                          |                          |
+|               | graf 5 samotne HDP       |                          |
+|               | vysvetluje malo          |                          |
++---------------+--------------------------+--------------------------+
+
+**Hypotéza o platnosti Kuznetsovej krivky**
+
+overenie ŠV koeficientov pri ln HDP a ln HDP \^2
+
+```{r}
+#| label: hypotezy_h1_h2
+#| code-summary: "H1 (Kuznets) a H2 (sociálne výdavky): regresia na celej vzorke"
+
+# M1 na celej vzorke, pôvodné jednotky
+hyp_m1 <- lm(gini_index ~ ln_gdp + ln_gdp_2 + social_exp + education + unemp,
+             data = DF_model)
+# M2: + krajina (lm() ju sama prevedie na 26 umelých premenných)
+hyp_m2 <- lm(gini_index ~ ln_gdp + ln_gdp_2 + social_exp + education + unemp + country,
+             data = DF_model)
+# M3 pridat
+
+# toto konkretne co robi
+tidy(hyp_m1)
+glance(hyp_m1) |>
+  select(r.squared, adj.r.squared, sigma, statistic, p.value)
+
+# ekonomické koeficienty modelu s krajinami (bez 26 indikátorov krajín)
+tidy(hyp_m2) |>
+  filter(term == "ln_gdp" | term == "ln_gdp_2" | term == "social_exp" |
+           term == "education" | term == "unemp")
+glance(hyp_m2) |>
+  select(r.squared, adj.r.squared, sigma, statistic, p.value)
+
+# pomocná funkcia na zápis p-hodnoty v texte
+fmt_p <- function(p) if_else(p < 0.001, "< 0,001", paste0("= ", fmt(p, 3)))   # MIMO PREDNÁŠOK: vlastná funkcia (ako fmt() v nastavení)
+
+# koeficienty pre texty: model bez krajín
+koef_h1 <- tidy(hyp_m1)
+h_b1    <- filter(koef_h1, term == "ln_gdp")$estimate
+h_b2    <- filter(koef_h1, term == "ln_gdp_2")$estimate
+h_p1    <- filter(koef_h1, term == "ln_gdp")$p.value
+h_p2    <- filter(koef_h1, term == "ln_gdp_2")$p.value
+h_soc   <- filter(koef_h1, term == "social_exp")$estimate
+h_p_soc <- filter(koef_h1, term == "social_exp")$p.value
+
+# koeficienty pre texty: model s krajinami
+koef_h2    <- tidy(hyp_m2)
+h_b1_fe    <- filter(koef_h2, term == "ln_gdp")$estimate
+h_b2_fe    <- filter(koef_h2, term == "ln_gdp_2")$estimate
+h_p2_fe    <- filter(koef_h2, term == "ln_gdp_2")$p.value
+h_soc_fe   <- filter(koef_h2, term == "social_exp")$estimate
+h_p_soc_fe <- filter(koef_h2, term == "social_exp")$p.value
+
+r2_hyp_m1 <- glance(hyp_m1)$r.squared
+r2_hyp_m2 <- glance(hyp_m2)$r.squared
+
+# bod zlomu Kuznetsovej krivky: ln(HDP) = -b1 / (2 * b2), v USD (PPP) = exp(...)
+h_zlom     <- exp(-h_b1 / (2 * h_b2))
+kuznets_ok <- h_b1 > 0 & h_b2 < 0 & h_p1 < 0.05 & h_p2 < 0.05
+# texty s oddelením tisícov pre bod zlomu a rozsah HDP
+h_zlom_text <- format(round(h_zlom, -2), big.mark = " ", scientific = FALSE)               # format() s big.mark (prednáška 10, blok 5.2)
+gdp_min_text <- format(round(min(DF_model$gdp), -2), big.mark = " ", scientific = FALSE)   # format() (prednáška 10)
+gdp_max_text <- format(round(max(DF_model$gdp), -2), big.mark = " ", scientific = FALSE)   # format() (prednáška 10)
+
+kuznets_fe <- h_b1_fe > 0 & h_b2_fe < 0 & h_p2_fe < 0.05
+soc_ok     <- h_soc < 0 & h_p_soc < 0.05
+soc_fe_ok  <- h_soc_fe < 0 & h_p_soc_fe < 0.05
+```
+
+**Zistenie –** $H_0^1$ (Kuznetsova hypotéza): v modeli bez krajín je
+koeficient pri ln(HDP) `r fmt(h_b1, 2)` (p `r fmt_p(h_p1)`) a pri
+\[ln(HDP)\]² `r fmt(h_b2, 2)` (p `r fmt_p(h_p2)`). Kuznetsova hypotéza
+predpokladá $\beta_1 > 0$ a $\beta_2 < 0$ (obrátené U).
+`r if_else(kuznets_ok, paste0("Obe podmienky sú splnené a koeficienty sú významné na hladine 5 %. Vrchol krivky vychádza pri HDP približne ", h_zlom_text, " USD (PPP) na obyvateľa (v dátach je HDP od ", gdp_min_text, " do ", gdp_max_text, " USD)."), "Podmienky nie sú súčasne splnené s významnosťou na hladine 5 %, preto Kuznetsovu hypotézu v EÚ-27 nepotvrdzujeme. To zodpovedá literatúre: krajiny EÚ sú už za predpokladaným bodom zlomu, nerovnosť v nich určujú skôr inštitúcie a redistribúcia.")`
+V modeli s krajinami (zmeny v rámci krajiny v čase) je kvadratický člen
+`r fmt(h_b2_fe, 2)` (p `r fmt_p(h_p2_fe)`), tvar obráteného U sa tam
+`r if_else(kuznets_fe, "potvrdzuje", "nepotvrdzuje")`. Model bez krajín
+vysvetľuje `r fmt(100 * r2_hyp_m1, 0)` % variability Gini, s krajinami
+`r fmt(100 * r2_hyp_m2, 0)` %.
+
+```{r}
+#| label: hypotezy_rezidua
+#| code-summary: "Rezíduá modelu M1 (celá vzorka)"
+
+# rezíduá proti odhadnutým hodnotám (prednáška 8, blok 1.5)
+augment(hyp_m1) |>
+  ggplot(aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed") +   # nulové rezíduum
+  labs(title = "Rezíduá modelu M1 okolo nuly", # TODO: nadpis prepíšte podľa grafu (zistenie)
+       x = "Odhadnutý Giniho index (0–100)", y = "Rezíduum (body)")
+```
+
+Hypotéza o
+
+```{r}
+{r}
+#| label: hypotezy_h2_struktura
+#| code-summary: "H2: hraničný efekt jednotlivých oblastí sociálnych výdavkov"
+
+# štruktúra výdavkov do širokého tvaru: jeden stĺpec = jedna oblasť (% HDP)
+struktura_siroka <- SE_structure |>
+  mutate(country = label_eurostat(geo, dic = "geo")) |>          # MIMO PREDNÁŠOK: label_eurostat() – kód krajiny na názov (ako v kostre, data_join)
+  select(country, year = time, spfunc, expenditure) |>
+  pivot_wider(names_from = spfunc, values_from = expenditure)     # MIMO PREDNÁŠOK: pivot_wider() – opak pivot_longer()
+
+DF_struktura <- DF_wo_na |>
+  mutate(ln_gdp = log(gdp), ln_gdp_2 = ln_gdp^2) |>
+  left_join(struktura_siroka, by = join_by(country, year)) |>
+  drop_na(OLD_SRV, SICK_DIS, FAM, UNE, HOU_EXCL)                  # len roky so známou štruktúrou
+
+# celkové sociálne výdavky nahradíme piatimi oblasťami
+hyp_struktura <- lm(gini_index ~ ln_gdp + ln_gdp_2 + OLD_SRV + SICK_DIS + FAM + UNE +
+                      HOU_EXCL + education + unemp,
+                    data = DF_struktura)
+
+koef_struktura <- tidy(hyp_struktura) |>
+  filter(term == "OLD_SRV" | term == "SICK_DIS" | term == "FAM" |
+           term == "UNE" | term == "HOU_EXCL") |>
+  mutate(oblast = unname(oblasti[term])) |>                       # slovenské názvy oblastí z EDA
+  arrange(estimate)
+koef_struktura
+
+oblast_najsilnejsia <- slice_min(koef_struktura, estimate, n = 1)  # najzápornejší hraničný efekt
+```
+
 # Interpretácia a odporúčanie - K
 
 *TODO (krok 6).*
 
+blabla
+
 ## Odpoveď na hlavnú otázku
 
-*TODO.*
+*TODO. cdscs*
 
 ## Overenie hypotéz
 
