@@ -2414,6 +2414,8 @@ oblast_najsilnejsia <- slice_min(koef_struktura, estimate, n = 1)  # najzáporne
 
 *TODO (krok 6).*
 
+blabla
+
 ## Odpoveď na hlavnú otázku
 
 *TODO.*
