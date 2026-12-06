@@ -230,39 +230,39 @@ model: Gini = ln HDP + ln hDP\^2 + SE + EDU + U
 alt modely: doplnenie vydavkov na zdravotnictvo, a dalsie co si
 vymyslime
 
-+----------------+----------------------+----------------------+
-| Označenie      | Hypozéza             | Overenie hypotézy    |
-+================+======================+======================+
-| $H_0^1$        | Platnosť Kuznetsovej | ŠV koeficient        |
-|                | hypotézy             | $\beta_1 > 0$ pri    |
-|                |                      | premennej ln(HDP);   |
-|                | gtaf 5 - kvadraticka |                      |
-|                | krivka + jej R\^2    | ŠV koeficient        |
-|                |                      | $\beta_2 < 0$ pri    |
-|                |                      | premennej            |
-|                |                      | \[ln(HDP)\]\^2       |
-+----------------+----------------------+----------------------+
-| $H_0^2$        | vplyv zmeny podielu  | vyssi podiel soc     |
-|                | sociálnych výdavkov  | vydavkov na hdp      |
-|                | na HDP na hodnotu    | vedie k nizsej       |
-|                | Giniho indexu        | prijmovej            |
-|                |                      | nerovnosti, podla    |
-|                |                      | koeficientu          |
-|                |                      |                      |
-|                |                      | porovnanie           |
-|                |                      | hranicneho efektu na |
-|                |                      | 1% hdp               |
-+----------------+----------------------+----------------------+
-| $H_0^3$        | zvysenie predikcnej  | alternativny model   |
-|                | presnosti po country | ma nizsie RMSE a MAE |
-|                | a zdravotne          | a tak                |
-|                |                      |                      |
-|                | graf 3.7.9 premenne  |                      |
-|                | suvisia s Ginim      |                      |
-|                |                      |                      |
-|                | graf 5 samotne HDP   |                      |
-|                | vysvetluje malo      |                      |
-+----------------+----------------------+----------------------+
++----------------+---------------------+---------------------+
+| Označenie      | Hypozéza            | Overenie hypotézy   |
++================+=====================+=====================+
+| $H_0^1$        | Platnosť            | ŠV koeficient       |
+|                | Kuznetsovej         | $\beta_1 > 0$ pri   |
+|                | hypotézy            | premennej ln(HDP);  |
+|                |                     |                     |
+|                | gtaf 5 -            | ŠV koeficient       |
+|                | kvadraticka         | $\beta_2 < 0$ pri   |
+|                | krivka + jej R\^2   | premennej           |
+|                |                     | \[ln(HDP)\]\^2      |
++----------------+---------------------+---------------------+
+| $H_0^2$        | vplyv zmeny podielu | vyssi podiel soc    |
+|                | sociálnych výdavkov | vydavkov na hdp     |
+|                | na HDP na hodnotu   | vedie k nizsej      |
+|                | Giniho indexu       | prijmovej           |
+|                |                     | nerovnosti, podla   |
+|                |                     | koeficientu         |
+|                |                     |                     |
+|                |                     | porovnanie          |
+|                |                     | hranicneho efektu   |
+|                |                     | na 1% hdp           |
++----------------+---------------------+---------------------+
+| $H_0^3$        | zvysenie predikcnej | alternativny model  |
+|                | presnosti po        | ma nizsie RMSE a    |
+|                | country a zdravotne | MAE a tak           |
+|                |                     |                     |
+|                | graf 3.7.9 premenne |                     |
+|                | suvisia s Ginim     |                     |
+|                |                     |                     |
+|                | graf 5 samotne HDP  |                     |
+|                | vysvetluje malo     |                     |
++----------------+---------------------+---------------------+
 
 : Tabuľka x: Hypotézy
 
@@ -378,33 +378,33 @@ nerovnosti. (je tam aj struktura)
 - Štruktúra výdavkov na sociálnu ochranu, vybrané oblasti (neuvedené
   `SICK_DIS`, `OLD_SRV`, `HOU_EXCL` sú kombinácie)
 
-+---------------+----------------+---------------------------------+
-| Kód           | Oblasť         | Príklady príspevkov             |
-+===============+================+=================================+
-| `SICK`        | choroba a      | nemocenské dávky                |
-|               | zdravotná      |                                 |
-|               | starostlivosť  |                                 |
-+---------------+----------------+---------------------------------+
-| `DIS`         | invalidita     | invalidné dôchodky              |
-+---------------+----------------+---------------------------------+
-| `OLD`         | staroba        | starobné dôchodky, predčasné    |
-|               |                | dôchodky, opatrovateľské služby |
-|               |                | pre seniorov                    |
-+---------------+----------------+---------------------------------+
-| `SRV`         | pozostalí      | vdovecké a sirotské dôchodky    |
-+---------------+----------------+---------------------------------+
-| `FAM`         | rodina a deti  | rodičovské príspevky, prídavky  |
-|               |                | na deti                         |
-+---------------+----------------+---------------------------------+
-| `UNE`         | nezamestnanosť | podpora v nezamestnanosti,      |
-|               |                | príspevky na rekvalifikáciu     |
-+---------------+----------------+---------------------------------+
-| `HOU`         | bývanie        | príspevky na bývanie            |
-+---------------+----------------+---------------------------------+
-| `EXCL`        | sociálne       | dávky v hmotnej núdzi,          |
-|               | vylúčenie      | príspevky na zabezpečenie       |
-|               |                | minimálneho príjmu              |
-+---------------+----------------+---------------------------------+
++---------------+----------------+-------------------------------+
+| Kód           | Oblasť         | Príklady príspevkov           |
++===============+================+===============================+
+| `SICK`        | choroba a      | nemocenské dávky              |
+|               | zdravotná      |                               |
+|               | starostlivosť  |                               |
++---------------+----------------+-------------------------------+
+| `DIS`         | invalidita     | invalidné dôchodky            |
++---------------+----------------+-------------------------------+
+| `OLD`         | staroba        | starobné dôchodky, predčasné  |
+|               |                | dôchodky, opatrovateľské      |
+|               |                | služby pre seniorov           |
++---------------+----------------+-------------------------------+
+| `SRV`         | pozostalí      | vdovecké a sirotské dôchodky  |
++---------------+----------------+-------------------------------+
+| `FAM`         | rodina a deti  | rodičovské príspevky,         |
+|               |                | prídavky na deti              |
++---------------+----------------+-------------------------------+
+| `UNE`         | nezamestnanosť | podpora v nezamestnanosti,    |
+|               |                | príspevky na rekvalifikáciu   |
++---------------+----------------+-------------------------------+
+| `HOU`         | bývanie        | príspevky na bývanie          |
++---------------+----------------+-------------------------------+
+| `EXCL`        | sociálne       | dávky v hmotnej núdzi,        |
+|               | vylúčenie      | príspevky na zabezpečenie     |
+|               |                | minimálneho príjmu            |
++---------------+----------------+-------------------------------+
 
 : Tabuľka x: Štruktúra výdavkov na sociálnu ochranu
 
@@ -2259,37 +2259,37 @@ predpokladajú nezávislé rezíduá s rovnakým rozptylom (prednáška 8, blok
 1.5). V paneli sú pozorovania tej istej krajiny v čase závislé, preto
 štandardné chyby berieme s rezervou.
 
-+----------------+------------------------+------------------------+
-| Označenie      | Hypozéza               | Overenie hypotézy      |
-+================+========================+========================+
-| $H_0^1$        | Platnosť Kuznetsovej   | ŠV koeficient          |
-|                | hypotézy               | $\beta_1 > 0$ pri      |
-|                |                        | premennej ln(HDP);     |
-|                | gtaf 5 - kvadraticka   |                        |
-|                | krivka + jej R\^2      | ŠV koeficient          |
-|                |                        | $\beta_2 < 0$ pri      |
-|                |                        | premennej              |
-|                |                        | \[ln(HDP)\]\^2         |
-+----------------+------------------------+------------------------+
-| $H_0^2$        | vplyv zmeny podielu    | vyssi podiel soc       |
-|                | sociálnych výdavkov na | vydavkov na hdp vedie  |
-|                | HDP na hodnotu Giniho  | k nizsej prijmovej     |
-|                | indexu                 | nerovnosti, podla      |
-|                |                        | koeficientu            |
-|                |                        |                        |
-|                |                        | porovnanie hranicneho  |
-|                |                        | efektu na 1% hdp       |
-+----------------+------------------------+------------------------+
-| $H_0^3$        | zvysenie predikcnej    | alternativny model ma  |
-|                | presnosti po zavedeni  | nizsie RMSE a MAE a    |
-|                | country a zdravotne    | tak                    |
-|                |                        |                        |
-|                | graf 3.7.9 premenne    |                        |
-|                | suvisia s Ginim        |                        |
-|                |                        |                        |
-|                | graf 5 samotne HDP     |                        |
-|                | vysvetluje malo        |                        |
-+----------------+------------------------+------------------------+
++----------------+-----------------------+-----------------------+
+| Označenie      | Hypozéza              | Overenie hypotézy     |
++================+=======================+=======================+
+| $H_0^1$        | Platnosť Kuznetsovej  | ŠV koeficient         |
+|                | hypotézy              | $\beta_1 > 0$ pri     |
+|                |                       | premennej ln(HDP);    |
+|                | gtaf 5 - kvadraticka  |                       |
+|                | krivka + jej R\^2     | ŠV koeficient         |
+|                |                       | $\beta_2 < 0$ pri     |
+|                |                       | premennej             |
+|                |                       | \[ln(HDP)\]\^2        |
++----------------+-----------------------+-----------------------+
+| $H_0^2$        | vplyv zmeny podielu   | vyssi podiel soc      |
+|                | sociálnych výdavkov   | vydavkov na hdp vedie |
+|                | na HDP na hodnotu     | k nizsej prijmovej    |
+|                | Giniho indexu         | nerovnosti, podla     |
+|                |                       | koeficientu           |
+|                |                       |                       |
+|                |                       | porovnanie hranicneho |
+|                |                       | efektu na 1% hdp      |
++----------------+-----------------------+-----------------------+
+| $H_0^3$        | zvysenie predikcnej   | alternativny model ma |
+|                | presnosti po zavedeni | nizsie RMSE a MAE a   |
+|                | country a zdravotne   | tak                   |
+|                |                       |                       |
+|                | graf 3.7.9 premenne   |                       |
+|                | suvisia s Ginim       |                       |
+|                |                       |                       |
+|                | graf 5 samotne HDP    |                       |
+|                | vysvetluje malo       |                       |
++----------------+-----------------------+-----------------------+
 
 **Hypotéza o platnosti Kuznetsovej krivky ano**
 
@@ -2659,29 +2659,30 @@ EÚ-27 `r fmt(snimka_tabulky$kpi$priemer_redistribucia, 1)`).
 - **Iba 27 krajín:** výsledky platia pre EÚ-27 v období 2010–2024 a nie
   je ich možné bez ďalšieho prenášať na iné skupiny krajín.
 
-  ```{r}
-  #| label: zaver_ulozenie
-  #| code-summary: "Uloženie záverov pre dashboard"
+```{r}
+#| label: zaver_ulozenie
+#| code-summary: "Uloženie záverov pre dashboard"
 
-  # záverečná snímka: čísla a texty, ktoré dashboard len zobrazí (nepočíta nič odznova)
-  snimka_zavery <- list(
-    soc_fe         = ci_soc_fe |> select(estimate, conf.low, conf.high, p.value),   # efekt +1 p. b. HDP (model s krajinami)
-    soc_m1         = ci_soc    |> select(estimate, conf.low, conf.high, p.value),   # efekt v modeli bez krajín
-    soc_fe_ok      = soc_fe_ok,
-    kuznets_ok     = kuznets_ok,
-    kuznets_fe     = kuznets_fe,
-    kuznets_text   = kuznets_text,
-    struktura      = koef_struktura |> select(oblast, estimate, std.error, p.value),   # hraničné efekty oblastí
-    test_porovnanie = test_porovnanie,            # RMSE a MAE na teste: oba naivné základy a finálny model
-    zlepsenie_test = zlepsenie_test,              # zníženie RMSE oproti naivnému priemeru (%)
-    overenie       = overenie,                    # tabuľka hypotéz
-    odporucanie    = paste0("**", if_else(soc_fe_ok,
-                                          "Nekrátiť sociálne výdavky bez posúdenia dopadu na nerovnosť.",
-                                          "Hodnotiť sociálnu politiku aj podľa redistribučného efektu, nielen podľa objemu výdavkov."),
-                            "** Dôvod: ", odporucanie_objem, ". ", odporucanie_struktura),
-    datum_snimky   = Sys.Date())
-  saveRDS(snimka_zavery, file.path("data", "zavery_vysledky.rds"))
-  ```
+# záverečná snímka: čísla a texty, ktoré dashboard len zobrazí (nepočíta nič odznova)
+snimka_zavery <- list(
+  soc_fe         = ci_soc_fe |> select(estimate, conf.low, conf.high, p.value),   # efekt +1 p. b. HDP (model s krajinami)
+  soc_m1         = ci_soc    |> select(estimate, conf.low, conf.high, p.value),   # efekt v modeli bez krajín
+  soc_fe_ok      = soc_fe_ok,
+  kuznets_ok     = kuznets_ok,
+  kuznets_fe     = kuznets_fe,
+  kuznets_text   = kuznets_text,
+  struktura      = koef_struktura |> select(oblast, estimate, std.error, p.value),   # hraničné efekty oblastí
+  test_porovnanie = test_porovnanie,            # RMSE a MAE na teste: oba naivné základy a finálny model
+  zlepsenie_test = zlepsenie_test,              # zníženie RMSE oproti naivnému priemeru (%)
+  overenie       = overenie,                    # tabuľka hypotéz
+  odporucanie    = paste0("**", if_else(soc_fe_ok,
+                                        "Nekrátiť sociálne výdavky bez posúdenia dopadu na nerovnosť.",
+                                        "Hodnotiť sociálnu politiku aj podľa redistribučného efektu, nielen podľa objemu výdavkov."),
+                          "** Dôvod: ", odporucanie_objem, ". ", odporucanie_struktura),
+  datum_snimky   = Sys.Date())
+saveRDS(snimka_zavery, file.path("data", "zavery_vysledky.rds"))
+
+```
 
 # Literatúra
 
