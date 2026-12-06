@@ -259,67 +259,11 @@ vzdelanie a nezamestnanosť. Rozšírené modely postupne pridávajú
 indikátory krajín a výdavky na zdravotníctvo. Hypotézy vychádzajú z
 literatúry uvedenej vyššie:
 
-+-----------+-----------------+---------------------+-----------------+
-| Označenie | Hypotéza        | Väzba na literatúru | Overenie        |
-|           |                 |                     | hypotézy        |
-+:==========+:================+:====================+:================+
-| $H_1$     | Vzťah medzi HDP | Kuznets (1955) tvar | Regresia na     |
-|           | p. c. a Giniho  | obráteného U        | celej vzorke:   |
-|           | indexom má v    | predpokladá a       | koeficient      |
-|           | EÚ-27 tvar      | Ahluwalia (1976) ho | $\beta_1 > 0$   |
-|           | obráteného U    | na prierezových     | pri ln(HDP) a   |
-|           | (Kuznetsova     | dátach potvrdzuje;  | $\beta_2 < 0$   |
-|           | hypotéza).      | Oczki et al. (2017) | pri             |
-|           |                 | a Gökmen-Demirci et | \[ln(HDP)\]²,   |
-|           |                 | al. (2026) pre      | oba štatisticky |
-|           |                 | vyspelé krajiny     | významné na     |
-|           |                 | nachádzajú tvar U.  | hladine 5 %;    |
-|           |                 |                     | doplnkovo graf  |
-|           |                 |                     | 5 (kvadratický  |
-|           |                 |                     | trend a jeho    |
-|           |                 |                     | $R^2$).         |
-+-----------+-----------------+---------------------+-----------------+
-| $H_2$     | Vyšší podiel    | Kuznets (1955):     | Záporný a       |
-|           | výdavkov na     | transfery urýchľujú | štatisticky     |
-|           | sociálnu        | pokles nerovnosti;  | významný        |
-|           | ochranu na HDP  | Fournier a          | koeficient      |
-|           | sa spája s      | Johansson (2016):   | $\gamma_1$ pri  |
-|           | nižšou          | väčší verejný       | sociálnych      |
-|           | príjmovou       | sektor a rodinné    | výdavkoch       |
-|           | nerovnosťou.    | dávky nerovnosť     | (hraničný efekt |
-|           |                 | znižujú, dôchodky   | na 1 % HDP);    |
-|           |                 | nemajú viditeľný    | porovnanie      |
-|           |                 | vplyv.              | hraničných      |
-|           |                 |                     | efektov         |
-|           |                 |                     | jednotlivých    |
-|           |                 |                     | oblastí         |
-|           |                 |                     | výdavkov.       |
-+-----------+-----------------+---------------------+-----------------+
-| $H_3$     | Zahrnutie       | Gökmen-Demirci et   | Model M3 (M1 +  |
-|           | faktorov        | al. (2026): samotné | indikátory      |
-|           | krajiny a       | HDP vysvetľuje      | krajín +        |
-|           | výdavkov na     | nerovnosť slabšie   | výdavky na      |
-|           | zdravotníctvo   | ako širší           | zdravotníctvo)  |
-|           | zvyšuje         | ukazovateľ rozvoja  | má v krížovej   |
-|           | presnosť        | a vývoj nerovnosti  | validácii RMSE  |
-|           | predikcie       | určujú najmä domáce | nižšiu o viac   |
-|           | Giniho indexu v | inštitúcie a        | ako jednu       |
-|           | porovnaní s     | prerozdeľovanie;    | štandardnú      |
-|           | modelom len s   | Oczki et al. (2017) | chybu než model |
-|           | HDP na          | zaraďujú do modelu  | M0 (len ln HDP  |
-|           | obyvateľa.      | efekt krajiny.      | a jeho druhá    |
-|           |                 |                     | mocnina).       |
-|           |                 |                     | Doplnkovo       |
-|           |                 |                     | porovnávame M1  |
-|           |                 |                     | (bez krajín) a  |
-|           |                 |                     | M2 (bez         |
-|           |                 |                     | výdavkov na     |
-|           |                 |                     | zdravotníctvo), |
-|           |                 |                     | aby sme         |
-|           |                 |                     | oddelili prínos |
-|           |                 |                     | jednotlivých    |
-|           |                 |                     | zložiek.        |
-+-----------+-----------------+---------------------+-----------------+
+| Označenie | Hypotéza | Väzba na literatúru | Overenie hypotézy |
+|:---|:---|:---|:---|
+| $H_1$ | Vzťah medzi HDP p. c. a Giniho indexom má v EÚ-27 tvar obráteného U (Kuznetsova hypotéza). | Kuznets (1955) tvar obráteného U predpokladá a Ahluwalia (1976) ho na prierezových dátach potvrdzuje; Oczki et al. (2017) a Gökmen-Demirci et al. (2026) pre vyspelé krajiny nachádzajú tvar U. | Regresia na celej vzorke: koeficient $\beta_1 > 0$ pri ln(HDP) a $\beta_2 < 0$ pri \[ln(HDP)\]², oba štatisticky významné na hladine 5 %; doplnkovo graf 5 (kvadratický trend a jeho $R^2$). |
+| $H_2$ | Vyšší podiel výdavkov na sociálnu ochranu na HDP sa spája s nižšou príjmovou nerovnosťou. | Kuznets (1955): transfery urýchľujú pokles nerovnosti; Fournier a Johansson (2016): väčší verejný sektor a rodinné dávky nerovnosť znižujú, dôchodky nemajú viditeľný vplyv. | Záporný a štatisticky významný koeficient $\gamma_1$ pri sociálnych výdavkoch (hraničný efekt na 1 % HDP); porovnanie hraničných efektov jednotlivých oblastí výdavkov. |
+| $H_3$ | Zahrnutie faktorov krajiny a výdavkov na zdravotníctvo zvyšuje presnosť predikcie Giniho indexu v porovnaní s modelom len s HDP na obyvateľa. | Gökmen-Demirci et al. (2026): samotné HDP vysvetľuje nerovnosť slabšie ako širší ukazovateľ rozvoja a vývoj nerovnosti určujú najmä domáce inštitúcie a prerozdeľovanie; Oczki et al. (2017) zaraďujú do modelu efekt krajiny. | Model M3 (M1 + indikátory krajín + výdavky na zdravotníctvo) má v krížovej validácii RMSE nižšiu o viac ako jednu štandardnú chybu než model M0 (len ln HDP a jeho druhá mocnina). Doplnkovo porovnávame M1 (bez krajín) a M2 (bez výdavkov na zdravotníctvo), aby sme oddelili prínos jednotlivých zložiek. |
 
 Pri $H_1$ na základe novšej literatúry pre EÚ možno očakávať, že sa
 klasický tvar obráteného U nemusí potvrdiť. Hypotézy sú formulované ako
@@ -469,31 +413,16 @@ opisuje obsah vybraných oblastí. V analýze používame agregované oblasti
 `HOU_EXCL` (bývanie a sociálne vylúčenie) a samostatné oblasti `FAM`
 (rodina a deti) a `UNE` (nezamestnanosť).
 
-+--------+--------------------------------+-------------------------------------+
-| Kód    | Oblasť                         | Príklady príspevkov                 |
-+========+================================+=====================================+
-| `SICK` | choroba a zdravotná            | nemocenské dávky                    |
-|        | starostlivosť                  |                                     |
-+--------+--------------------------------+-------------------------------------+
-| `DIS`  | invalidita                     | invalidné dôchodky                  |
-+--------+--------------------------------+-------------------------------------+
-| `OLD`  | staroba                        | starobné dôchodky, predčasné        |
-|        |                                | dôchodky, opatrovateľské služby pre |
-|        |                                | seniorov                            |
-+--------+--------------------------------+-------------------------------------+
-| `SRV`  | pozostalí                      | vdovecké a sirotské dôchodky        |
-+--------+--------------------------------+-------------------------------------+
-| `FAM`  | rodina a deti                  | rodičovské príspevky, prídavky na   |
-|        |                                | deti                                |
-+--------+--------------------------------+-------------------------------------+
-| `UNE`  | nezamestnanosť                 | podpora v nezamestnanosti,          |
-|        |                                | príspevky na rekvalifikáciu         |
-+--------+--------------------------------+-------------------------------------+
-| `HOU`  | bývanie                        | príspevky na bývanie                |
-+--------+--------------------------------+-------------------------------------+
-| `EXCL` | sociálne vylúčenie             | dávky v hmotnej núdzi, príspevky na |
-|        |                                | zabezpečenie minimálneho príjmu     |
-+--------+--------------------------------+-------------------------------------+
+| Kód | Oblasť | Príklady príspevkov |
+|----|----|----|
+| `SICK` | choroba a zdravotná starostlivosť | nemocenské dávky |
+| `DIS` | invalidita | invalidné dôchodky |
+| `OLD` | staroba | starobné dôchodky, predčasné dôchodky, opatrovateľské služby pre seniorov |
+| `SRV` | pozostalí | vdovecké a sirotské dôchodky |
+| `FAM` | rodina a deti | rodičovské príspevky, prídavky na deti |
+| `UNE` | nezamestnanosť | podpora v nezamestnanosti, príspevky na rekvalifikáciu |
+| `HOU` | bývanie | príspevky na bývanie |
+| `EXCL` | sociálne vylúčenie | dávky v hmotnej núdzi, príspevky na zabezpečenie minimálneho príjmu |
 
 : Tabuľka 2: Štruktúra výdavkov na sociálnu ochranu
 
@@ -511,40 +440,44 @@ predikciu (Gökmen-Demirci et al., 2026).
 Prehľad premenných a k nim vybraných ukazovateľov, spolu s jednotkami a
 zdrojom je uvedený v Tabuľke 3.
 
-+----------------+---------------------+---------------------+-----------------+
-| Premenná       | Vybraný ukazovateľ  | Zdroj / kód         | Jednotka        |
-+:===============+:====================+:====================+:================+
-| Príjmová       | Giniho index        | Eurostat \          | index 0–100     |
-| nerovnosť      | ekvivalentného      | `ilc_di12`          |                 |
-|                | disponibilného      |                     |                 |
-|                | príjmu              |                     |                 |
-+----------------+---------------------+---------------------+-----------------+
-| Ekonomická     | HDP na obyvateľa,   | World Bank          | medzinárodné    |
-| vyspelosť      | PPP, stále ceny     | `NY.GDP.PCAP.PP.KD` | USD             |
-|                | 2021                |                     |                 |
-+----------------+---------------------+---------------------+-----------------+
-| Doplnok k      | Giniho index pred   | Eurostat \          | index 0–100     |
-| príjmovej      | sociálnymi          | `ilc_di12c`         |                 |
-| nerovnosti     | transfermi          |                     |                 |
-|                | (dôchodky zahrnuté  |                     |                 |
-|                | v príjme)           |                     |                 |
-+----------------+---------------------+---------------------+-----------------+
-| Sociálna       | Výdavky na sociálnu | Eurostat            | \% HDP          |
-| politika       | ochranu, spolu a    | `spr_exp_type`,     |                 |
-|                | podľa oblastí       | `spr_exp_func`      |                 |
-+----------------+---------------------+---------------------+-----------------+
-| Nezamestnanosť | Miera               | Eurostat \          | \% pracovnej    |
-|                | nezamestnanosti,    | `une_rt_a`          | sily            |
-|                | 15–74 rokov         |                     |                 |
-+----------------+---------------------+---------------------+-----------------+
-| Prístup ku     | Podiel obyvateľov s | Eurostat            | \%              |
-| vzdelaniu      | vysokoškolským      | `edat_lfse_03`      |                 |
-|                | vzdelaním, 25–74    |                     |                 |
-|                | rokov               |                     |                 |
-+----------------+---------------------+---------------------+-----------------+
-| Doplnková      | Bežné výdavky na    | World Bank          | \% HDP          |
-| premenná       | zdravotníctvo       | `SH.XPD.CHEX.GD.ZS` |                 |
-+----------------+---------------------+---------------------+-----------------+
++----------------+------------------+---------------------+----------------+
+| Premenná       | Vybraný          | Zdroj / kód         | Jednotka       |
+|                | ukazovateľ       |                     |                |
++:===============+:=================+:====================+:===============+
+| Príjmová       | Giniho index     | Eurostat\           | index 0–100    |
+| nerovnosť      | ekvivalentného   | `ilc_di12`          |                |
+|                | disponibilného   |                     |                |
+|                | príjmu           |                     |                |
++----------------+------------------+---------------------+----------------+
+| Ekonomická     | HDP na           | World Bank          | medzinárodné   |
+| vyspelosť      | obyvateľa, PPP,  | `NY.GDP.PCAP.PP.KD` | USD            |
+|                | stále ceny 2021  |                     |                |
++----------------+------------------+---------------------+----------------+
+| Doplnok k      | Giniho index     | Eurostat\           | index 0–100    |
+| príjmovej      | pred sociálnymi  | `ilc_di12c`         |                |
+| nerovnosti     | transfermi       |                     |                |
+|                | (dôchodky        |                     |                |
+|                | zahrnuté v       |                     |                |
+|                | príjme)          |                     |                |
++----------------+------------------+---------------------+----------------+
+| Sociálna       | Výdavky na       | Eurostat            | \% HDP         |
+| politika       | sociálnu         | `spr_exp_type`,     |                |
+|                | ochranu, spolu a | `spr_exp_func`      |                |
+|                | podľa oblastí    |                     |                |
++----------------+------------------+---------------------+----------------+
+| Nezamestnanosť | Miera            | Eurostat\           | \% pracovnej   |
+|                | nezamestnanosti, | `une_rt_a`          | sily           |
+|                | 15–74 rokov      |                     |                |
++----------------+------------------+---------------------+----------------+
+| Prístup ku     | Podiel           | Eurostat            | \%             |
+| vzdelaniu      | obyvateľov s     | `edat_lfse_03`      |                |
+|                | vysokoškolským   |                     |                |
+|                | vzdelaním, 25–74 |                     |                |
+|                | rokov            |                     |                |
++----------------+------------------+---------------------+----------------+
+| Doplnková      | Bežné výdavky na | World Bank          | \% HDP         |
+| premenná       | zdravotníctvo    | `SH.XPD.CHEX.GD.ZS` |                |
++----------------+------------------+---------------------+----------------+
 
 : Tabuľka 3: Prehľad premenných, ukazovateľov a ich zdrojov
 
@@ -553,22 +486,11 @@ kontrole robustnosti (miera rizika chudoby, pomer S80/S20), prípadne
 ktoré sme z analýzy vyradili (rozdiel v mzdách podľa pohlavia), uvádza
 Tabuľka 4.
 
-+-----------------+---------------------+-----------------+-----------------+
-| Ukazovateľ      | Názov (zdroj)       | Zdroj           | Kód             |
-+=================+=====================+=================+=================+
-| Miera rizika    | *At-risk-of-poverty | Eurostat        | `ilc_li02`      |
-| chudoby         | rate*               |                 |                 |
-+-----------------+---------------------+-----------------+-----------------+
-| Podiel príjmov  | *Income quintile    | Eurostat        | `ilc_di11`      |
-| horného a       | share ratio         |                 |                 |
-| dolného         | (S80/S20)*          |                 |                 |
-| kvintilu        |                     |                 |                 |
-| obyvateľstva    |                     |                 |                 |
-+-----------------+---------------------+-----------------+-----------------+
-| Nerovnosť v     | *Gender Pay Gap in  | Eurostat        | `sdg_05_20`     |
-| mzdách podľa    | unadjusted form*    |                 |                 |
-| pohlavia        |                     |                 |                 |
-+-----------------+---------------------+-----------------+-----------------+
+| Ukazovateľ | Názov (zdroj) | Zdroj | Kód |
+|----|----|----|----|
+| Miera rizika chudoby | *At-risk-of-poverty rate* | Eurostat | `ilc_li02` |
+| Podiel príjmov horného a dolného kvintilu obyvateľstva | *Income quintile share ratio (S80/S20)* | Eurostat | `ilc_di11` |
+| Nerovnosť v mzdách podľa pohlavia | *Gender Pay Gap in unadjusted form* | Eurostat | `sdg_05_20` |
 
 : Tabuľka 4: Alternatívne ukazovatele príjmovej nerovnosti
 
@@ -2976,25 +2898,34 @@ Indicators (balík `wbwdi`).
 
 Počty commitov vychádzajú z histórie repozitára (kapitola Git nižšie).
 
-+---------------------------------+---------------------------------+-------------------------------+------------------------+
-| Člen                            | Vedie časti                     | Podieľa sa na                 | Commity (počet)        |
-+=================================+=================================+===============================+========================+
-| Nella Beňušková (GitHub:        | Teoretické východiská,          | Teoretické spracovanie        | 13                     |
-| nenkybenky)                     |                                 | zvolenej témy, spracovanie a  |                        |
-|                                 | Dáta z API a ich upratanie,     | úprava dát, modely a          |                        |
-|                                 |                                 | predikcia, dashboard, finálna |                        |
-|                                 | Modely a predikcia              | úprava                        |                        |
-+---------------------------------+---------------------------------+-------------------------------+------------------------+
-| Katarína Mitterová (GitHub:     | Úvod,                           | Téma, osnova projektu -       | 9 (z toho 1 zlučovací) |
-| mitterkatarina)                 |                                 | kostra, dáta z API, modely a  |                        |
-|                                 | Nezvyčajné hodnoty,             | predikcia, dashboard, finálna |                        |
-|                                 |                                 | úprava                        |                        |
-|                                 | Prieskumná analýza dát EDA,     |                               |                        |
-|                                 |                                 |                               |                        |
-|                                 | Interpretácia a odporúčanie,    |                               |                        |
-|                                 |                                 |                               |                        |
-|                                 | Dashboard                       |                               |                        |
-+---------------------------------+---------------------------------+-------------------------------+------------------------+
++-----------------+----------------+----------------+----------------+
+| Člen            | Vedie časti    | Podieľa sa na  | Commity        |
+|                 |                |                | (počet)        |
++=================+================+================+================+
+| Nella Beňušková | Teoretické     | Teoretické     | 13             |
+| (GitHub:        | východiská,    | spracovanie    |                |
+| nenkybenky)     |                | zvolenej témy, |                |
+|                 | Dáta z API a   | spracovanie a  |                |
+|                 | ich upratanie, | úprava dát,    |                |
+|                 |                | modely a       |                |
+|                 | Modely a       | predikcia,     |                |
+|                 | predikcia      | dashboard,     |                |
+|                 |                | finálna úprava |                |
++-----------------+----------------+----------------+----------------+
+| Katarína        | Úvod,          | Téma, osnova   | 9 (z toho 1    |
+| Mitterová       |                | projektu -     | zlučovací)     |
+| (GitHub:        | Nezvyčajné     | kostra, dáta z |                |
+| mitterkatarina) | hodnoty,       | API, modely a  |                |
+|                 |                | predikcia,     |                |
+|                 | Prieskumná     | dashboard,     |                |
+|                 | analýza dát    | finálna úprava |                |
+|                 | EDA,           |                |                |
+|                 |                |                |                |
+|                 | Interpretácia  |                |                |
+|                 | a odporúčanie, |                |                |
+|                 |                |                |                |
+|                 | Dashboard      |                |                |
++-----------------+----------------+----------------+----------------+
 
 # Git
 
