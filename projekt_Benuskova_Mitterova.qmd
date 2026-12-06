@@ -1,0 +1,2962 @@
+---
+title: "Príjmová nerovnosť a sociálne výdavky v krajinách EÚ-27 (2010 - 2024)"
+subtitle: "Kuznetsova hypotéza, vplyv sociálnych výdavkov a predikcia Giniho koeficientu"
+author: "Nella Beňušková & Katarína Mitterová"
+date: today
+date-format: "D. M. YYYY"
+lang: sk
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-expand: true
+    number-sections: true
+    code-fold: true
+    code-summary: "Kód"
+    theme: cosmo
+execute:
+  warning: false
+  message: false
+editor: 
+  markdown: 
+    wrap: 72
+---
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+#| code-summary: Knižnice a pomocné nastavenia
+
+library(tidyverse)    # dplyr, ggplot2, readr, tidyr ...
+library(tidymodels)   # rsample, recipes, parsnip, workflows, tune, dials, yardstick, broom
+library(glmnet)       # engine pre ridge / LASSO / elastic net
+
+# jednotný vzhľad grafov
+theme_set(theme_minimal(base_size = 12))
+
+# formátovanie čísel s desatinnou čiarkou (pre texty)
+fmt <- function(x, d = 1) format(round(x, d), nsmall = d, decimal.mark = ",", trim = TRUE)
+```
+
+# Otázka a teoretické východiská
+
+## Komu analýza slúži
+
+Analýza je určená predovšetkým **Ministerstvu práce, sociálnych vecí a
+rodiny SR** a **Ministerstvu financií SR**. Príjmová nerovnosť ich
+zaujíma z dvoch dôvodov. Prvým je sociálny rozmer: vysoká nerovnosť
+zvyšuje riziko chudoby a nespokojnosti obyvateľstva. Druhým je
+ekonomický rozmer: podľa analýzy OECD vyššia nerovnosť, najmä rozdiel
+medzi domácnosťami s nízkym príjmom a zvyškom populácie, znižuje
+následný hospodársky rast, okrem iného preto, že chudobnejšie domácnosti
+menej investujú do vzdelania (Cingano, 2014).
+
+## Hlavná otázka
+
+> *Aký je vzťah medzi ekonomickou vyspelosťou (Kuznetsova hypotéza),
+> objemom a štruktúrou verejných sociálnych výdavkov a príjmovou
+> nerovnosťou (meranou Giniho indexom) v krajinách EÚ-27, a s akou
+> presnosťou je možné na základe daných ukazovateľov predikovať budúci
+> vývoj Giniho indexu?*
+
+Pod Giniho indexom v celej práci rozumieme Giniho koeficient
+ekvivalentného disponibilného príjmu (pozri popis cieľovej premennej v
+kapitole o dátach).
+
+**Čiastkové výskumné otázky:**
+
+1.  Potvrdzujú panelové dáta krajín EÚ-27 existenciu nelineárneho vzťahu
+    v tvare obráteného písmena U medzi HDP na obyvateľa a príjmovou
+    nerovnosťou (Kuznetsova krivka)?
+
+2.  Aký je hraničný efekt celkových sociálnych výdavkov na znižovanie
+    hodnoty Giniho indexu?
+
+3.  Zvyšuje zahrnutie faktorov krajiny a výdavkov na zdravotníctvo
+    presnosť predikcie Giniho koeficientu v porovnaní s modelom
+    založeným výlučne na ekonomickej výkonnosti (HDP na obyvateľa)?
+
+## Teoretické východiská
+
+### Príjmová nerovnosť a hospodársky rast
+
+Príjmovú nerovnosť možno chápať z viacerých pohľadov:
+
+- ako rozdiely v príjmoch v rámci celej populácie, keď určitá časť
+  obyvateľstva má výrazne vyšší príjem ako zvyšok; typickým ukazovateľom
+  je Giniho index, prípadne pomer celkového príjmu skupiny s najvyššími
+  a skupiny s najnižšími príjmami (napr. horných a dolných 20 %
+  populácie),
+- ako podiel populácie, ktorej príjem leží pod hranicou rizika chudoby
+  *(miera rizika chudoby)*,
+- ako rozdiely v odmenách za prácu medzi mužmi a ženami *(Gender Pay
+  Gap)*,
+- ako rozdiely vo výške sociálnych dávok medzi skupinami obyvateľstva v
+  rôznych životných situáciách (napr. pozostalí, osoby so zdravotným
+  postihnutím), keďže aj dávky sú súčasťou príjmu.
+
+V práci sa zameriavame na prvý pohľad, teda na nerovnosť v rámci celej
+populácie meranú Giniho indexom.
+
+Vzťah medzi nerovnosťou a rastom je obojsmerný a teória podľa prehľadu
+OECD (Cingano, 2014) ponúka mechanizmy pre oba smery. Vyššia nerovnosť
+môže hospodársky rast **znižovať**, ak:
+
+- ju voliči prestanú akceptovať a presadia vyššie zdanenie a reguláciu,
+  prípadne stratia dôveru v podnikanie, čo znižuje motiváciu investovať;
+  v extrémnom prípade vedie k politickej nestabilite a sociálnym
+  nepokojom,
+- sú finančné trhy nedokonalé a chudobnejšie domácnosti si nemôžu
+  dovoliť výnosné investície, napríklad predčasne ukončia vzdelávanie,
+  hoci by sa im aj spoločnosti oplatilo (nedostatočné investície do
+  ľudského kapitálu),
+- zavedenie pokročilých technológií závisí od dostatočne veľkého
+  domáceho dopytu.
+
+Naopak, vyššia nerovnosť môže rast **zvyšovať**, ak:
+
+- motivuje ľudí viac pracovať, investovať a podstupovať riziko s cieľom
+  využiť vysoké výnosy,
+- zvyšuje celkové úspory a tým akumuláciu kapitálu, keďže bohatší majú
+  nižší sklon k spotrebe.
+
+Empirická analýza krajín OECD za posledných 30 rokov ukazuje, že
+prevažuje negatívny vplyv: príjmová nerovnosť má štatisticky významný
+záporný vplyv na následný rast a rozhoduje najmä rozdiel medzi
+domácnosťami s nízkym príjmom a zvyškom populácie. Zníženie nerovnosti o
+1 bod Giniho indexu by podľa odhadu zvýšilo kumulatívny rast o 0,8
+percentuálneho bodu v nasledujúcich piatich rokoch. Prerozdeľovanie
+prostredníctvom daní a transferov pritom rast podľa týchto výsledkov
+nepoškodzuje, v najhoršom prípade je voči nemu neutrálne (Cingano,
+2014). Tento záver je dôvodom, prečo v práci skúmame sociálne výdavky
+ako nástroj znižovania nerovnosti.
+
+### Kuznetsova hypotéza
+
+Kuznetsovu hypotézu skúmame preto, lebo je najznámejším teoretickým
+rámcom vzťahu medzi ekonomickým rozvojom a príjmovou nerovnosťou a dá sa
+overiť na dostupných panelových dátach. **Kuznetsova hypotéza**
+predpokladá, že vzťah medzi úrovňou ekonomického rozvoja (HDP na
+obyvateľa) a príjmovou nerovnosťou má tvar **obráteného písmena U
+(*inverted-U curve*)**. Kuznets (1955) ju opísal ako „dlhú vlnu“
+nerovnosti, ktorá sa v raných fázach hospodárskeho rastu rozširuje,
+potom sa na istý čas stabilizuje a v neskorších fázach sa zužuje:
+
+- v raných fázach industrializácie a urbanizácie sa pracovná sila
+  presúva z poľnohospodárstva do priemyslu a miest; príjem na obyvateľa
+  je v nepoľnohospodárskom sektore vyšší a rozdelený nerovnomernejšie,
+  produktivita v ňom rastie rýchlejšie a úspory sa sústreďujú v
+  najvyšších príjmových skupinách, preto **príjmová nerovnosť rastie**,
+- v neskorších fázach rastie politická sila nízkopríjmových skupín v
+  mestách, čo vedie k ochrannej a podpornej legislatíve; progresívne
+  dane a vládne transfery podľa Kuznetsa urýchľujú klesajúcu fázu
+  krivky, takže **príjmová nerovnosť začne klesať**.
+
+Kuznets (1955) sám zdôraznil, že jeho záver stojí len z malej časti na
+empirických údajoch a z veľkej časti na úvahách. Hypotézu preto ďalší
+autori overovali empiricky. Ahluwalia (1976) na prierezových dátach zo
+60 krajín odhadol kvadratický vzťah medzi podielmi príjmových skupín a
+**logaritmom** hrubého národného produktu na obyvateľa a našiel silnú
+podporu pre to, že relatívna nerovnosť v raných fázach rozvoja výrazne
+rastie a v neskorších klesá. Zlepšenie v neskorších fázach spájal s
+presunom produkcie medzi sektormi, s rozširovaním vzdelania a
+kvalifikácie pracovnej sily a so spomalením rastu populácie. Zároveň
+upozornil, že vzťahy zistené z porovnania krajín sú asociačné a
+nedokazujú príčinný mechanizmus.
+
+Novšie štúdie na dátach z vyspelých krajín Kuznetsovu hypotézu väčšinou
+nepotvrdzujú. Oczki et al. (2017) na dátach EU-SILC za krajiny EÚ v
+rokoch 2004–2013 zistili štatisticky významný vzťah v tvare **U**
+(nerovnosť s rastom HDP najprv klesá a potom rastie), teda opak
+Kuznetsovej hypotézy. Rovnaký tvar U našli aj Gökmen-Demirci et al.
+(2026) v paneli krajín s vysokým a s vyšším stredným príjmom v rokoch
+1990–2018. Ako vysvetlenie nového nárastu nerovnosti vo vyspelých
+krajinách autori uvádzajú globalizáciu, rozvoj informačných technológií,
+rast sektora služieb a s tým spojený dopyt po kvalifikovanej práci a
+polarizáciu miezd. Gökmen-Demirci et al. (2026) zároveň zdôrazňujú, že
+vývoj nerovnosti závisí od domácej hospodárskej politiky a od
+mechanizmov prerozdeľovania, nielen od výšky príjmu, takže vyšší
+priemerný príjem automaticky neznamená nižšiu nerovnosť.
+
+### Sociálne výdavky a nerovnosť
+
+Kuznets (1955) považoval vládne transfery a progresívne dane za jeden z
+faktorov, ktoré znižujú nerovnosť v neskorších fázach rozvoja. Fournier
+a Johansson (2016) skúmali vplyv veľkosti a štruktúry verejných výdavkov
+na nerovnosť disponibilného príjmu v krajinách OECD. Zistili, že väčší
+rozsah verejného sektora, rodinné dávky a dotácie nerovnosť znižujú.
+Rodinné dávky a výdavky na starostlivosť o deti majú pre domácnosti s
+nižším príjmom relatívne vyššiu hodnotu a uľahčujú vstup ďalšieho člena
+domácnosti na trh práce. Pri dôchodkových výdavkoch autori nenašli
+viditeľný vplyv na nerovnosť: zvýšenie dôchodkov nerovnosť znižuje len
+vtedy, ak je priemerný príjem dôchodcov nižší ako priemer krajiny. Podľa
+nimi citovanej literatúry existuje aj určitá empirická podpora pre to,
+že nerovnosť znižuje podpora v nezamestnanosti. Prerozdelenie v
+krajinách OECD prebieha najmä dodatočne, cez transfery a dane: v
+priemere asi dve tretiny zníženia nerovnosti medzi trhovým a
+disponibilným príjmom zabezpečujú transfery a jednu tretinu dane
+(Joumard et al., 2012, citované podľa Fournier a Johansson, 2016).
+
+Cingano (2014) meria rozsah prerozdelenia ako rozdiel medzi Giniho
+indexom trhového a disponibilného príjmu. Podobný ukazovateľ, rozdiel
+Giniho indexu pred sociálnymi transfermi a po nich, používame v
+prieskumnej analýze ako **redistribučný efekt**.
+
+### Model
+
+Ekonometrický model sme prevzali od Oczki et al. (2017), ktorí ho
+použili na overenie Kuznetsovej hypotézy v krajinách EÚ (s odkazom na
+Kim, Huang a Lin, 2011). Podobne ako Ahluwalia (1976) zaraďujeme HDP na
+obyvateľa do modelu v logaritme a v jeho druhej mocnine. Logaritmus dáva
+rovnakú váhu rovnakým relatívnym (percentuálnym) rozdielom v HDP, čo
+zodpovedá tomu, že rast prebieha zloženým tempom (Ahluwalia, 1976), a
+zároveň zmierňuje vplyv krajín s extrémne vysokým HDP.
+
+$$
+Gini_{it} = \beta_0\ +\ \beta_1 \ln( HDP\ p.c.)_{it}\ + \beta_2\ [\ln(HDP\ p.c.)_{it}]^2\ + X'_{it}\gamma\ + \epsilon_{it}
+$$
+
+kde:
+
+- $Gini_{it}$ je Giniho príjmový index krajiny $i$ v roku $t$,
+- $HDP\ p.c.$ je hrubý domáci produkt na obyvateľa,
+- $X'_{it}$ je vektor kontrolných premenných: sociálne výdavky (SE,
+  *social expenditure*), miera nezamestnanosti (U, *unemployment*) a
+  podiel obyvateľov s vysokoškolským vzdelaním (EDU, *education*).
+
+$$
+X'_{it} \gamma = \gamma_1\ SE_{it} + \gamma_2\ U_{it} + \gamma_3\ EDU_{it}
+$$
+
+V rozšírených modeloch pridávame aj efekt krajiny $\alpha_i$, ktorý
+obsahuje aj pôvodný model Oczki et al. (2017). Oproti nim dopĺňame do
+vektora $X'$ výdavky na sociálnu ochranu, ktoré sú predmetom druhej
+hypotézy, a nezaraďujeme vekovú štruktúru, otvorenosť ekonomiky ani
+podiel samostatne zárobkovo činných osôb.
+
+Sociálne výdavky, nezamestnanosť a vzdelanie sú podiely v percentách a
+ponechávame ich v pôvodných jednotkách, rovnako ako Oczki et al. (2017)
+zaraďujú do modelu mieru nezamestnanosti a podiel osôb s terciárnym
+vzdelaním. Koeficienty $\gamma$ sa potom dajú čítať priamo ako zmena
+Giniho indexu v bodoch pri zvýšení premennej o 1 percentuálny bod.
+Logaritmujeme len HDP, ktoré je v absolútnych hodnotách (USD) a má
+zošikmené rozdelenie.
+
+Oczki et al. (2017) rozlišujú tri možné tvary vzťahu podľa znamienok
+koeficientov, ktoré používame pri interpretácii výsledkov:
+
+- $\beta_1 > 0$ a $\beta_2 < 0$: obrátené U, teda Kuznetsova krivka,
+- $\beta_1 < 0$ a $\beta_2 < 0$: dáta pokrývajú najmä klesajúcu časť
+  asymetrickej krivky obráteného U,
+- $\beta_1 < 0$ a $\beta_2 > 0$: tvar U, ktorý Kuznetsovej hypotéze
+  odporuje.
+
+## Hypotézy
+
+Hlavný model obsahuje ln(HDP), jeho druhú mocninu, sociálne výdavky,
+vzdelanie a nezamestnanosť. Rozšírené modely postupne pridávajú
+indikátory krajín a výdavky na zdravotníctvo. Hypotézy vychádzajú z
+literatúry uvedenej vyššie:
+
+| Označenie | Hypotéza | Väzba na literatúru | Overenie hypotézy |
+|:---|:---|:---|:---|
+| $H_1$ | Vzťah medzi HDP p. c. a Giniho indexom má v EÚ-27 tvar obráteného U (Kuznetsova hypotéza). | Kuznets (1955) tvar obráteného U predpokladá a Ahluwalia (1976) ho na prierezových dátach potvrdzuje; Oczki et al. (2017) a Gökmen-Demirci et al. (2026) pre vyspelé krajiny nachádzajú tvar U. | Regresia na celej vzorke: koeficient $\beta_1 > 0$ pri ln(HDP) a $\beta_2 < 0$ pri \[ln(HDP)\]², oba štatisticky významné na hladine 5 %; doplnkovo graf 5 (kvadratický trend a jeho $R^2$). |
+| $H_2$ | Vyšší podiel výdavkov na sociálnu ochranu na HDP sa spája s nižšou príjmovou nerovnosťou. | Kuznets (1955): transfery urýchľujú pokles nerovnosti; Fournier a Johansson (2016): väčší verejný sektor a rodinné dávky nerovnosť znižujú, dôchodky nemajú viditeľný vplyv. | Záporný a štatisticky významný koeficient $\gamma_1$ pri sociálnych výdavkoch (hraničný efekt na 1 % HDP); porovnanie hraničných efektov jednotlivých oblastí výdavkov. |
+| $H_3$ | Zahrnutie faktorov krajiny a výdavkov na zdravotníctvo zvyšuje presnosť predikcie Giniho indexu v porovnaní s modelom len s HDP na obyvateľa. | Gökmen-Demirci et al. (2026): samotné HDP vysvetľuje nerovnosť slabšie ako širší ukazovateľ rozvoja a vývoj nerovnosti určujú najmä domáce inštitúcie a prerozdeľovanie; Oczki et al. (2017) zaraďujú do modelu efekt krajiny. | Model M3 (M1 + indikátory krajín + výdavky na zdravotníctvo) má v krížovej validácii RMSE nižšiu o viac ako jednu štandardnú chybu než model M0 (len ln HDP a jeho druhá mocnina). Doplnkovo porovnávame M1 (bez krajín) a M2 (bez výdavkov na zdravotníctvo), aby sme oddelili prínos jednotlivých zložiek. |
+
+Pri $H_1$ na základe novšej literatúry pre EÚ možno očakávať, že sa
+klasický tvar obráteného U nemusí potvrdiť. Hypotézy sú formulované ako
+očakávania o znamienku koeficientov, resp. o presnosti predikcie;
+formálny postup overovania (nulová hypotéza $\beta_j = 0$) opisujeme v
+kapitole Overenie hypotéz o vzťahoch.
+
+# Dáta (Eurostat, World Bank)
+
+Zdrojmi použitých dát sú Eurostat a World Bank Group. Obe inštitúcie
+poskytujú otvorené dáta cez API, ku ktorému existujú balíky v R:
+`eurostat` pre Eurostat a `wbwdi` pre databázu *World Development
+Indicators* Svetovej banky. Konkrétny dataset sťahujeme podľa jeho
+identifikačného kódu, ktorý je uvedený pri datasete na stránkach
+Eurostatu a Svetovej banky.
+
+Dáta sťahuje samostatný skript `nacitanie_dat.R` (funkcie
+`get_eurostat()` a `wdi_get()`), ktorý všetky stiahnuté datasety uloží
+do jednej snímky `data/snimka_dat_api.csv` spolu s dátumom stiahnutia.
+Správa aj dashboard pracujú iba s touto snímkou, preto sa vyrenderujú aj
+bez internetu a vždy s rovnakými číslami. Príkazy na stiahnutie uvádzame
+v podkapitole Kód skriptu na stiahnutie dát.
+
+**Metodická poznámka:** Giniho index, miera rizika chudoby a pomer
+S80/S20 pochádzajú zo štatistiky EÚ o príjmoch a životných podmienkach
+(*EU-SILC, The European Union Statistics on Income and Living
+Conditions*). V krajinách, ktoré vstúpili do EÚ v rokoch 2004 a 2007, sa
+zisťovanie EU-SILC začalo v roku 2005 s údajmi o príjmoch za rok 2004 a
+príjmy sa v zisťovaní vzťahujú na rok predchádzajúci zisťovaniu (Oczki
+et al., 2017). Pre nami sledované obdobie 2010–2024 sú preto údaje
+dostupné za všetky krajiny EÚ-27.
+
+```{r}
+#| label: metadata
+#| code-summary: "Metadáta o stiahnutí"
+
+# metadáta, ktoré uložil skript na stiahnutie dát (zdroj, kód, dátum)
+snimka <- read_csv(file.path("data", "snimka_dat_api.csv"))
+head(snimka)
+```
+
+## Popis premenných
+
+### Cieľová premenná
+
+**Giniho príjmový index** (ďalej len Giniho index) je cieľovou
+premennou, ktorej hodnotu chceme predikovať. Patrí k najčastejšie
+používaným ukazovateľom príjmovej nerovnosti. Počíta sa z
+**ekvivalentného disponibilného príjmu** domácností. Disponibilný príjem
+domácnosti zahŕňa príjmy zo zamestnania a z podnikania, z majetku a
+sociálne transfery vrátane dôchodkov, po odpočítaní daní z príjmu a
+sociálnych odvodov. Aby boli porovnateľné domácnosti rôznej veľkosti,
+celkový disponibilný príjem domácnosti sa vydelí jej ekvivalentnou
+veľkosťou *(modifikovaná stupnica OECD: 1 pre prvého dospelého, 0,5 pre
+každú ďalšiu osobu vo veku 14 a viac rokov a 0,3 pre každé dieťa mladšie
+ako 14 rokov)* a výsledok sa priradí každému členovi domácnosti. Už
+Kuznets (1955) odporúčal skúmať príjmy domácností upravené podľa počtu
+osôb, nie príjmy jednotlivých poberateľov.
+
+Giniho index sa odvodzuje z Lorenzovej krivky, ktorá ukazuje, aký podiel
+celkového príjmu pripadá na určitý podiel populácie zoradenej od
+najnižšieho príjmu. Index je pomer plochy medzi priamkou úplnej rovnosti
+a Lorenzovou krivkou k celej ploche pod priamkou rovnosti, vynásobený
+100. Na rozdiel od pomeru S80/S20 (IQSR), ktorý porovnáva len príjmy
+horných a dolných 20 % populácie, Giniho index zohľadňuje celé
+rozdelenie príjmov. Nadobúda hodnoty v intervale 0 až 100, kde:
+
+- 0 znamená absolútnu rovnosť, teda všetci majú rovnaký príjem,
+- 100 predstavuje absolútnu nerovnosť (všetok príjem pripadá na jedného
+  človeka).
+
+Ahluwalia (1976) upozorňuje, že Giniho index je pomerne necitlivý
+ukazovateľ a jeho malá variabilita medzi krajinami sťažuje nájdenie
+štatisticky významných vzťahov. Toto obmedzenie berieme do úvahy pri
+interpretácii výsledkov.
+
+Vplyv vyplácania sociálnych dávok a príspevkov možno sledovať na základe
+**Giniho príjmového indexu pred sociálnymi transfermi**. Eurostat ponúka
+dve verzie tohto ukazovateľa. Vyberáme verziu, v ktorej sú dôchodky
+zaradené do príjmu (považujú sa za náhradu mzdy, nie za sociálnu dávku).
+Verzia pred všetkými sociálnymi transfermi vrátane dôchodkov má vyššie
+hodnoty, pretože dôchodcovia v nej vystupujú ako osoby s takmer nulovým
+príjmom. Giniho index disponibilného príjmu (cieľová premenná) zahŕňa
+všetky vyplatené sociálne transfery.
+
+Príjmovú nerovnosť možno skúmať aj pomocou alternatívnych ukazovateľov:
+
+- **Pomer príjmov S80/S20** porovnáva celkový príjem 20 % populácie s
+  najvyššími príjmami s príjmom 20 % populácie s najnižšími príjmami
+  (niekedy sa používajú horné a dolné decily). Meria nerovnosť podobne
+  ako Giniho index, zohľadňuje však len okraje rozdelenia.
+
+- **Miera rizika chudoby** je podiel populácie s disponibilným príjmom
+  nižším ako hranica rizika chudoby, ktorou je 60 % mediánu národného
+  ekvivalentného disponibilného príjmu (metodika Eurostatu). Často sa
+  používa aj jej rozšírená verzia o ohrozenie sociálnym vylúčením *(At
+  risk of poverty or Social Exclusion, AROPE)*. Rovnako ako pomer
+  S80/S20 ide o príbuznú, ale odlišnú mieru nerovnosti, preto obe
+  používame len ako alternatívne závislé premenné pri kontrole
+  robustnosti.
+
+- **Nerovnosť v mzdách podľa pohlavia** *(Gender Pay Gap)* do analýzy
+  nezaraďujeme z troch dôvodov. Opisuje nerovnosť z iného pohľadu a jej
+  súvis s hospodárskym rastom nie je predmetom práce. Eurostat nemá
+  úplné časové rady a doplnenie chýbajúcich hodnôt by vyžadovalo
+  dohľadávať zdroje krajinu po krajine (ILOSTAT má ešte slabšie pokrytie
+  a Svetová banka tento ukazovateľ neposkytuje). Napokon nesedia
+  jednotky: neočistený rozdiel v odmeňovaní sa počíta z priemerných
+  hrubých hodinových zárobkov jednotlivých zamestnancov, kým Giniho
+  index z ekvivalentného príjmu celej domácnosti.
+
+### Vysvetľujúce premenné
+
+Ukazovateľom ekonomickej vyspelosti krajín je **hrubý domáci produkt na
+obyvateľa (HDP)**. Kuznets (1955) a Ahluwalia (1976) vo svojich článkoch
+pracovali s príjmovými ukazovateľmi na obyvateľa (napr. hrubý národný
+príjem per capita), novšie práce nadväzujúce na Kuznetsovu hypotézu,
+napríklad Oczki et al. (2017) a Gökmen-Demirci et al. (2026), už
+používajú HDP na obyvateľa. Do projektu zaraďujeme HDP na obyvateľa
+prepočítané paritou kúpnej sily *(Purchasing Power Parity, PPP)* v
+stálych cenách. Parita kúpnej sily zohľadňuje rozdielne cenové hladiny v
+krajinách a stále ceny očisťujú ukazovateľ od inflácie, preto je vhodný
+na porovnanie krajín aj na sledovanie vývoja v čase.
+
+Gökmen-Demirci et al. (2026) upozorňujú na kritiku HDP na obyvateľa ako
+ukazovateľa rozvoja a zisťujú, že index ľudského rozvoja *(Human
+Development Index, HDI)*, ktorý zahŕňa aj vzdelanie a zdravie,
+vysvetľuje nerovnosť lepšie. Preto do modelu pridávame aj ukazovateľ
+vzdelania a v rozšírenom modeli aj výdavky na zdravotníctvo.
+
+**Prístup ku vzdelaniu** meriame podielom populácie vo veku 25 až 74
+rokov s vysokoškolským (terciárnym) vzdelaním (ISCED 5–8). Vo vyspelých
+ekonomikách EÚ má stredoškolské vzdelanie väčšina populácie, preto
+krajiny viac odlišuje podiel vysokoškolsky vzdelaných. Oczki et al.
+(2017) zistili, že vyšší podiel osôb s terciárnym vzdelaním sa v EÚ
+spája s vyššou nerovnosťou, čo zodpovedá zisteniu Barra (2000, cit.
+podľa Oczki et al., 2017). Alternatívnym ukazovateľom by mohol byť
+priemerný počet rokov vzdelávania, ten však v práci nepoužívame.
+
+**Výdavky na sociálnu ochranu** (% z HDP) sú ukazovateľom rozsahu
+sociálnych inštitúcií, ktoré podľa Kuznetsa (1955) v neskorších fázach
+rozvoja tlmia príjmovú nerovnosť. Okrem celkových výdavkov sledujeme aj
+ich štruktúru podľa oblastí, pretože podľa Fourniera a Johansson (2016)
+sa vplyv jednotlivých druhov výdavkov na nerovnosť líši. Tabuľka 2
+opisuje obsah vybraných oblastí. V analýze používame agregované oblasti
+`SICK_DIS` (choroba a invalidita), `OLD_SRV` (staroba a pozostalí) a
+`HOU_EXCL` (bývanie a sociálne vylúčenie) a samostatné oblasti `FAM`
+(rodina a deti) a `UNE` (nezamestnanosť).
+
+| Kód | Oblasť | Príklady príspevkov |
+|----|----|----|
+| `SICK` | choroba a zdravotná starostlivosť | nemocenské dávky |
+| `DIS` | invalidita | invalidné dôchodky |
+| `OLD` | staroba | starobné dôchodky, predčasné dôchodky, opatrovateľské služby pre seniorov |
+| `SRV` | pozostalí | vdovecké a sirotské dôchodky |
+| `FAM` | rodina a deti | rodičovské príspevky, prídavky na deti |
+| `UNE` | nezamestnanosť | podpora v nezamestnanosti, príspevky na rekvalifikáciu |
+| `HOU` | bývanie | príspevky na bývanie |
+| `EXCL` | sociálne vylúčenie | dávky v hmotnej núdzi, príspevky na zabezpečenie minimálneho príjmu |
+
+: Tabuľka 2: Štruktúra výdavkov na sociálnu ochranu
+
+**Miera nezamestnanosti** je podiel nezamestnaných osôb vo veku 15 až 74
+rokov na ekonomicky aktívnom obyvateľstve (pracovnej sile). Nezamestnaný
+je človek, ktorý nemá prácu, aktívne si ju hľadá a je schopný do nej
+nastúpiť. Oczki et al. (2017) zistili v krajinách EÚ kladný a
+štatisticky významný vzťah medzi nezamestnanosťou a nerovnosťou.
+
+**Výdavky na zdravotníctvo** (bežné výdavky na zdravotníctvo v % HDP) sú
+doplnkovou premennou. Vstupujú len do rozšíreného modelu, ktorým
+overujeme, či ukazovateľ zdravotnej dimenzie životnej úrovne zlepší
+predikciu (Gökmen-Demirci et al., 2026).
+
+Prehľad premenných a k nim vybraných ukazovateľov, spolu s jednotkami a
+zdrojom je uvedený v Tabuľke 3.
+
++----------------+------------------+---------------------+----------------+
+| Premenná       | Vybraný          | Zdroj / kód         | Jednotka       |
+|                | ukazovateľ       |                     |                |
++:===============+:=================+:====================+:===============+
+| Príjmová       | Giniho index     | Eurostat\           | index 0–100    |
+| nerovnosť      | ekvivalentného   | `ilc_di12`          |                |
+|                | disponibilného   |                     |                |
+|                | príjmu           |                     |                |
++----------------+------------------+---------------------+----------------+
+| Ekonomická     | HDP na           | World Bank          | medzinárodné   |
+| vyspelosť      | obyvateľa, PPP,  | `NY.GDP.PCAP.PP.KD` | USD            |
+|                | stále ceny 2021  |                     |                |
++----------------+------------------+---------------------+----------------+
+| Doplnok k      | Giniho index     | Eurostat\           | index 0–100    |
+| príjmovej      | pred sociálnymi  | `ilc_di12c`         |                |
+| nerovnosti     | transfermi       |                     |                |
+|                | (dôchodky        |                     |                |
+|                | zahrnuté v       |                     |                |
+|                | príjme)          |                     |                |
++----------------+------------------+---------------------+----------------+
+| Sociálna       | Výdavky na       | Eurostat            | \% HDP         |
+| politika       | sociálnu         | `spr_exp_type`,     |                |
+|                | ochranu, spolu a | `spr_exp_func`      |                |
+|                | podľa oblastí    |                     |                |
++----------------+------------------+---------------------+----------------+
+| Nezamestnanosť | Miera            | Eurostat\           | \% pracovnej   |
+|                | nezamestnanosti, | `une_rt_a`          | sily           |
+|                | 15–74 rokov      |                     |                |
++----------------+------------------+---------------------+----------------+
+| Prístup ku     | Podiel           | Eurostat            | \%             |
+| vzdelaniu      | obyvateľov s     | `edat_lfse_03`      |                |
+|                | vysokoškolským   |                     |                |
+|                | vzdelaním, 25–74 |                     |                |
+|                | rokov            |                     |                |
++----------------+------------------+---------------------+----------------+
+| Doplnková      | Bežné výdavky na | World Bank          | \% HDP         |
+| premenná       | zdravotníctvo    | `SH.XPD.CHEX.GD.ZS` |                |
++----------------+------------------+---------------------+----------------+
+
+: Tabuľka 3: Prehľad premenných, ukazovateľov a ich zdrojov
+
+Alternatívne ukazovatele príjmovej nerovnosti, ktoré používame len pri
+kontrole robustnosti (miera rizika chudoby, pomer S80/S20), prípadne
+ktoré sme z analýzy vyradili (rozdiel v mzdách podľa pohlavia), uvádza
+Tabuľka 4.
+
+| Ukazovateľ | Názov (zdroj) | Zdroj | Kód |
+|----|----|----|----|
+| Miera rizika chudoby | *At-risk-of-poverty rate* | Eurostat | `ilc_li02` |
+| Podiel príjmov horného a dolného kvintilu obyvateľstva | *Income quintile share ratio (S80/S20)* | Eurostat | `ilc_di11` |
+| Nerovnosť v mzdách podľa pohlavia | *Gender Pay Gap in unadjusted form* | Eurostat | `sdg_05_20` |
+
+: Tabuľka 4: Alternatívne ukazovatele príjmovej nerovnosti
+
+## Načítanie a úprava dát
+
+Na stiahnutie a filtrovanie dát z Eurostatu použijeme už spomínanú
+knižnicu `eurostat`. V prvom kroku definujeme zoznam kódov krajín, ktoré
+spadajú pod zoskupenie EÚ-27.
+
+Dáta z Eurostatu stiahol skript `nacitanie_dat.R` knižnicou `eurostat`
+(kód je v podkapitole Kód skriptu na stiahnutie dát). Tu ich načítame zo
+snímky: pre každý dataset vyberieme kľúč (kód krajiny, rok) a stĺpec
+ukazovateľa. Zoznam kódov krajín EÚ-27 uvádzame pre prehľad.
+
+```{r}
+#| label: nacitanie_dat
+
+#| label: EU_data
+#| echo: true
+#| message: false
+#| code-summary: Načítanie datasetov
+
+ES_EU27 = c("AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "EL", 
+            "ES", "FI", "FR", "HR", "HU", "IE", "IT", "LT", "LU", 
+            "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK")
+
+# Giniho index disponibilného príjmu
+GINI <- snimka %>%
+  select(geo, time = year, gini_index) %>%
+  drop_na(geo) # len riadky, ktoré pochádzajú z Eurostatu
+
+# Giniho index pred sociálnymi transfermi (dôchodky zahrnuté v príjme, pensions excluded)
+GINI_BST <- snimka %>%
+  select(geo, time = year, gini_bst) %>%
+  drop_na(geo)
+
+# Výdavky na sociálnu ochranu, % HDP
+SE <- snimka %>%
+  select(geo, time = year, social_exp) %>%
+  drop_na(geo)
+
+# Miera nezamestnanosti
+UNEMP <- snimka %>%
+  select(geo, time = year, unemp) %>%
+  drop_na(geo)
+
+# Podiel populácie vo veku 25 - 74 rokov s VŠ vzdelaním
+EDU <- snimka %>%
+  select(geo, time = year, education) %>%
+  drop_na(geo)
+
+# Miera rizika chudoby
+AROP <- snimka %>%
+  select(geo, time = year, arop) %>%
+  drop_na(geo)
+
+# Podiel príjmov horného a dolného kvintilu populácie
+IQSR <- snimka %>%
+  select(geo, time = year, iqsr) %>%
+  drop_na(geo)
+```
+
+Štruktúru sociálnych výdavkov podľa oblastí sťahujeme zo samostatného
+datasetu `spr_exp_func`.
+
+```{r}
+#| label: soc_exp_structure
+
+SE_structure <- snimka %>%
+  select(geo, time = year, SICK_DIS, OLD_SRV, HOU_EXCL, FAM, UNE) %>%
+  drop_na(geo) %>%
+  pivot_longer(cols = c(SICK_DIS, OLD_SRV, HOU_EXCL, FAM, UNE),
+               names_to = "spfunc", values_to = "expenditure") %>%
+  drop_na(expenditure) # roky bez údajov o štruktúre
+```
+
+Kontrolujeme, či údaje o štruktúre výdavkov obsahujú chýbajúce hodnoty.
+Žiadny stĺpec chýbajúce hodnoty (NA) neobsahuje. Eurostat však údaje o
+štruktúre zverejňuje s oneskorením, preto najnovšie roky v datasete
+nemusia byť zastúpené vôbec (chýbajú celé riadky, nie hodnoty). Najnovší
+rok s údajmi o štruktúre je `r max(SE_structure$time)`.
+
+```{r}
+#| label: se_missing_values
+
+se_missing <- tibble(variable = names(SE_structure),
+                      count_na = colSums(is.na(SE_structure))) %>%
+knitr::kable(digits = 2, format.args = list(decimal.mark = ","))
+se_missing
+```
+
+Dáta z World Bank stiahol skript knižnicou `wbwdi`; aj tie načítame zo
+snímky. Opäť definujeme zoznam kódov krajín, ktoré spadajú pod
+zoskupenie EÚ-27, tentokrát pomocou ISO3 kódov, ktoré WB používa vo
+svojich databázach.
+
+```{r}
+#| label: WB_data
+#| code-summary: "Načítanie datasetov"
+
+WB_EU27 = c('AUT', 'BEL', 'BGR', 'CYP', 'CZE', 'DEU', 'DNK', 'ESP', 'EST', 
+            'FIN', 'FRA', 'GRC', 'HRV', 'HUN', 'IRL', 'ITA', 'LTU', 'LUX', 
+            'LVA', 'MLT', 'NLD', 'POL', 'PRT', 'ROU', 'SVK', 'SVN', 'SWE')
+
+# HDP per capita
+HDP <- snimka %>%
+  select(entity_id, year, gdp) %>%
+  drop_na(entity_id)                 # len riadky, ktoré pochádzajú z World Bank
+
+# Bežné výdavky na zdravotníctvo, % HDP
+HExp <- snimka %>%
+  select(entity_id, year, health_exp) %>%
+  drop_na(entity_id)
+
+```
+
+## Kontrola kľúčov pred spojením a po ňom
+
+Načítané údaje zjednotíme do dvoch tabuliek, jednej za Eurostat a jednej
+za World Bank. Kódy krajín nahradíme celými názvami, ktoré slúžia ako
+kľúč pri spojení.
+
+```{r}
+#| label: data_join
+
+# slovník Eurostatu (kód krajiny -> názov) zo snímky
+geo_dic <- snimka %>% distinct(code_name = geo, full_name = country)
+
+dfs_eu <- list(GINI, GINI_BST, SE, UNEMP, EDU, AROP, IQSR) %>%
+  reduce(full_join, by = c("geo", "time")) %>%
+  arrange(geo, time) %>%
+  mutate(geo = geo_dic$full_name[match(geo, geo_dic$code_name)])
+
+dfs_wb <- list(HDP, HExp) %>%
+  reduce(full_join, by = c("entity_id", "year")) %>%
+  arrange(entity_id, year) %>%
+  left_join(snimka %>% distinct(entity_id, entity_name) %>%
+              select(entity_id, entity_name), by = "entity_id")  %>%
+  select(c(entity_name, year, gdp, health_exp)) 
+```
+
+## Kontrola kľúčov pred spojením a po ňom
+
+Pred spojením overujeme, či sa názvy krajín v oboch datasetoch zhodujú,
+a vypíšeme tie, ktoré sa líšia.
+
+```{r}
+#| label: country_names_diff
+
+cat("Názvy krajín, ktoré sa nezhodujú v datasetoch:",
+    setdiff(dfs_eu$geo, dfs_wb$entity_name), "(Eurostat),",
+    setdiff(dfs_wb$entity_name, dfs_eu$geo), "(World Bank)")
+```
+
+Svetová banka používa pre Slovensko názov „Slovak Republic“, Eurostat
+„Slovakia“. V datasete World Bank preto názov zmeníme a kontrolu
+zopakujeme; prázdny výpis znamená, že sa všetky názvy zhodujú.
+
+```{r}
+#| label: country_names
+
+dfs_wb <- dfs_wb %>%
+  mutate(entity_name = replace_values(entity_name, "Slovak Republic" ~ "Slovakia"))
+
+cat("Kontrola názvov krajín, ktoré sa nezhodujú v datasetoch:",
+    setdiff(dfs_eu$geo, dfs_wb$entity_name),
+    setdiff(dfs_wb$entity_name, dfs_eu$geo))
+```
+
+Datasety spájame cez kľúč krajina a rok funkciou `full_join()`, aby sa
+nestratilo žiadne pozorovanie ani z jedného zdroja.
+
+```{r}
+#| label: data_wb_join
+
+df_eu_wb <- full_join(dfs_eu, dfs_wb, by = c("geo" = "entity_name",
+                                             "time" = "year")) %>%
+  rename(country = geo, year = time) %>%
+  arrange(country, year)
+
+head(df_eu_wb)
+```
+
+## Typy stĺpcov
+
+Spojený dataset má `r nrow(df_eu_wb)` riadkov, čo zodpovedá 27 krajinám
+× 15 rokom (2010–2024). Stĺpec `country` je textový (character), stĺpec
+`year` a všetky ukazovatele sú číselné (numeric). Ukazovatele v
+percentách ponechávame v percentách a HDP na obyvateľa v absolútnych
+hodnotách; v modeloch HDP logaritmujeme (kapitola Teoretické východiská,
+podkapitola Model), takže koeficienty pri percentuálnych premenných
+vyjadrujú zmenu Giniho indexu pri zmene o 1 percentuálny bod.
+
+```{r}
+#| label: typy_stlpcov
+#| code-summary: "Typy stĺpcov"
+
+# štruktúra datasetu: počet riadkov, názvy a typy stĺpcov
+str(df_eu_wb)
+```
+
+## Chýbajúce hodnoty
+
+Premenné, ktoré vstupujú do hlavného modelu, nemajú žiadne chýbajúce
+hodnoty. Spolu chýba 12 hodnôt (NA) a všetky patria ukazovateľu výdavkov
+na zdravotníctvo za rok 2024. Ide o najnovší rok, za ktorý Svetová banka
+v čase stiahnutia dát ešte nemala tento ukazovateľ k dispozícii za
+všetky krajiny.
+
+```{r}
+#| label: spojenie
+
+miss_values <- tibble(variable = names(df_eu_wb),
+                      count_na = colSums(is.na(df_eu_wb))) %>%
+  filter(count_na > 0)
+#miss_values
+
+deets <- df_eu_wb %>% 
+  pivot_longer(cols = -c(country, year),
+               names_to = "indicator",
+               values_to = "value") %>%
+  filter(is.na(value)) %>%
+  select(indicator, country, year) %>%
+  arrange(indicator, country, year)
+
+deets
+```
+
+Pri riešení chýbajúcich hodnôt sme zvažovali štyri možnosti:
+
+- \(1\) doplniť poslednú známu hodnotu krajiny,
+
+- \(2\) odhadnúť hodnotu interpoláciou alebo metódou najbližších susedov
+  (kNN),
+
+- \(3\) vyradiť 12 pozorovaní a rozšírený model odhadnúť na 393
+  pozorovaniach,
+
+- \(4\) skrátiť celé obdobie na roky 2010–2023.
+
+Volíme prvú možnosť. Podiel výdavkov na zdravotníctvo na HDP sa
+medziročne výrazne nemení, doplnenie sa týka len doplnkovej premennej
+rozšíreného modelu, a zachováme všetkých 405 pozorovaní vrátane
+posledného roka, ktorý je súčasťou testovacej vzorky. Lineárna
+interpolácia možná nie je, pretože chýba posledný rok a neexistuje
+nasledujúca hodnota, medzi ktorou by sa dalo interpolovať.
+
+```{r}
+#| label: fill_missing_values
+#| code-summary: "Doplnenie poslednej známej hodnoty"
+
+# chýbajúce výdavky na zdravotníctvo nahradíme poslednou známou hodnotou krajiny
+DF_wo_na <- df_eu_wb %>%
+  group_by(country) %>%
+  fill(health_exp, .direction = "down") %>%
+  ungroup()
+
+# typická medziročná zmena výdavkov na zdravotníctvo pred doplnením (p. b. HDP)
+zmena_health <- df_eu_wb |>
+  arrange(country, year) |>
+  group_by(country) |>
+  mutate(zmena = health_exp - lag(health_exp)) |>   # zmena oproti predchádzajúcemu roku
+  ungroup()
+median_zmena_health <- median(abs(zmena_health$zmena), na.rm = TRUE)
+median_zmena_health
+```
+
+Medián absolútnej medziročnej zmeny výdavkov na zdravotníctvo je
+`r fmt(median_zmena_health, 2)` p. b. HDP, doplnená hodnota sa teda od
+skutočnej pravdepodobne líši len málo. Nasledujúca kontrola overuje, že
+po doplnení v dátach nezostala žiadna chýbajúca hodnota.
+
+```{r}
+#| label: check_missing_values
+
+check_mv <- tibble(variable = names(DF_wo_na),
+                   count_na = colSums(is.na(DF_wo_na)))
+check_mv
+```
+
+## Nezvyčajné hodnoty
+
+Pred analýzou kontrolujeme, či dáta neobsahujú hodnoty, ktoré by mohli
+skresliť modely. Postupujeme v troch krokoch:
+
+1.  kontrola vecnej prípustnosti rozsahu,
+2.  identifikácia odľahlých hodnôt pravidlom 1,5 × IQR
+3.  kontrola nezvyčajných medziročných zmien Giniho koeficientu v rámci
+    jednej krajiny. Odľahlá hodnota nemusí byť chyba, môže ísť o
+    skutočný extrém, preto o každej skupine hodnôt rozhodujeme osobitne.
+
+```{r}
+#| label: outliers_setup
+#| code-summary: "Pracovný dataset a popisky premenných"
+
+# pracovný dataset: údaje po doplnení chýbajúcich hodnôt
+dat <- DF_wo_na
+
+# číselné premenné, ktoré analyzujeme (len tie, ktoré v dátach skutočne sú)
+premenne <- intersect(c("gini_index", "gini_bst", "social_exp", "unemp", "education",
+                        "arop", "iqsr", "gdp", "health_exp"), names(dat))
+
+# čitateľné názvy s jednotkami pre tabuľky a grafy
+popisky <- c(gini_index = "Gini index disponibilného príjmu (0–100)",
+             gini_bst   = "Gini index pred sociálnymi transfermi (0–100)",
+             social_exp = "Výdavky na sociálnu ochranu (% HDP)",
+             unemp      = "Miera nezamestnanosti (%)",
+             education  = "Podiel s VŠ vzdelaním, 25–74 r. (%)",
+             arop       = "Miera rizika chudoby (%)",
+             iqsr       = "Pomer príjmov S80/S20 (násobok)",
+             gdp        = "HDP na obyvateľa (USD, PPP)",
+             health_exp = "Výdavky na zdravotníctvo (% HDP)")
+
+# nadpisy grafov zalamujeme, aby sa vždy zmestili na šírku grafu
+nadpis <- function(x, sirka = 70) stringr::str_wrap(x, width = sirka)
+theme_update(plot.title = element_text(size = 12, face = "bold"),
+             plot.title.position = "plot",
+             plot.subtitle = element_text(size = 10))
+
+# dáta v dlhom formáte: jeden riadok = jedna krajina × rok × premenná
+dat_dlhe <- dat %>%
+  select(country, year, all_of(premenne)) %>%
+  pivot_longer(all_of(premenne), names_to = "premenna", values_to = "hodnota") %>%
+  mutate(premenna = factor(premenna, levels = premenne))
+dat_dlhe
+```
+
+### Kontrola rozsahu
+
+Najprv overujeme, či všetky hodnoty ležia vo vecne možnom rozsahu (napr.
+podiely v % musia byť medzi 0 a 100, pomer S80/S20 nemôže byť menší ako
+1).
+
+```{r}
+#| label: outliers_range
+#| code-summary: "Kontrola vecne prípustného rozsahu"
+
+# prípustné hranice jednotlivých premenných
+hranice <- tibble(premenna = premenne,
+                  dolna = c(0, 0, 0, 0, 0, 0, 1, 0, 0)[match(premenne, names(popisky))],
+                  horna = c(100, 100, 100, 100, 100, 100, Inf, Inf, 100)[match(premenne, names(popisky))])
+
+# minimum, medián a maximum každej premennej a porovnanie s hranicami
+rozsah <- dat_dlhe %>%
+  group_by(premenna) %>%
+  summarise(minimum = min(hodnota, na.rm = TRUE),
+            median = median(hodnota, na.rm = TRUE),
+            maximum = max(hodnota, na.rm = TRUE), .groups = "drop") |>
+  left_join(hranice %>% mutate(premenna = factor(premenna, levels = premenne)), 
+            by = "premenna") %>%
+  mutate(v_rozsahu = minimum >= dolna & maximum <= horna)
+
+rozsah |>
+  transmute(Premenná = popisky[as.character(premenna)], 
+            Minimum = minimum, 
+            Medián = median,
+            Maximum = maximum, 
+            `V prípustnom rozsahu` = if_else(v_rozsahu, "áno", "nie")) %>%
+  knitr::kable(digits = 2, format.args = list(decimal.mark = ","))
+```
+
+```{r}
+#| label: outliers_range_info
+#| code-summary: "Info - kontrola vecne prípustného rozsahu"
+
+if (all(rozsah$v_rozsahu)) "Všetky premenné ležia vo vecne prípustnom rozsahu: nevyskytujú sa záporné hodnoty ani podiely nad 100 %, takže v dátach nie sú zjavné chyby zápisu." else "POZOR: niektoré premenné ležia mimo prípustného rozsahu (pozri tabuľku), tieto hodnoty treba pred ďalšou analýzou overiť v zdroji."
+```
+
+### Odľahlé hodnoty (pravidlo 1,5 × IQR)
+
+Hodnotu považujeme za odľahlú, ak leží viac než 1,5-násobok
+medzikvartilového rozpätia (IQR) pod prvým alebo nad tretím kvartilom
+danej premennej. Počítame to pre celú vzorku (všetky krajiny a roky
+spolu).
+
+```{r}
+#| label: outliers_iqr
+#| code-summary: "Identifikácia odľahlých hodnôt pravidlom 1,5 × IQR"
+
+# hranice (ploty) pre každú premennú a označenie odľahlých pozorovaní
+odlahle <- dat_dlhe |>
+  group_by(premenna) |>
+  mutate(q1 = quantile(hodnota, .25, na.rm = TRUE),
+         q3 = quantile(hodnota, .75, na.rm = TRUE),
+         iqr = q3 - q1,
+         dolny_plot = q1 - 1.5 * iqr,
+         horny_plot = q3 + 1.5 * iqr,
+         odlahla = coalesce(hodnota < dolny_plot | hodnota > horny_plot, FALSE),
+         # vzdialenosť za plotom v násobkoch IQR (čím väčšia, tým extrémnejšia)
+         vzdialenost = pmax(dolny_plot - hodnota, hodnota - horny_plot, 0) / iqr) |>
+  ungroup()
+
+# pomocná funkcia: vypíše najviac 5 krajín a doplní "…", ak je ich viac
+krajiny_text <- function(x) {
+  u <- unique(x)
+  if (length(u) > 5) paste0(paste(u[1:5], collapse = ", "), ", …") else paste(u, collapse = ", ")
+}
+
+# súhrn: koľko odľahlých hodnôt je pri každej premennej a ktorých krajín sa týkajú
+suhrn_odlahle <- odlahle |>
+  group_by(premenna) |>
+  summarise(pocet = sum(odlahla),
+            podiel = 100 * mean(odlahla),
+            krajiny = if_else(pocet > 0, krajiny_text(country[odlahla]), "–"),
+            .groups = "drop")
+
+suhrn_odlahle |>
+  transmute(Premenná = popisky[as.character(premenna)], `Počet odľahlých` = pocet,
+            `Podiel (%)` = podiel, `Krajiny (prvých 5)` = krajiny) |>
+  knitr::kable(digits = 1, format.args = list(decimal.mark = ","))
+
+# celkové počty pre texty a titulky grafov
+n_hodnot <- nrow(odlahle)
+n_odlahlych <- sum(odlahle$odlahla)
+n_prem_odl <- sum(suhrn_odlahle$pocet > 0)
+
+```
+
+```{r}
+#| label: outliers_boxplot
+#| fig-width: 9
+#| fig-height: 7
+#| code-summary: "Graf: boxploty všetkých premenných"
+
+# jeden panel pre každú premennú; odľahlé body sú zvýraznené červenou
+odlahle |>
+  mutate(panel = factor(popisky[as.character(premenna)], levels = popisky[premenne])) |>
+  ggplot(aes(x = "", y = hodnota)) +
+  geom_boxplot(outlier.shape = NA, fill = "grey90", colour = "grey40") +
+  geom_jitter(aes(colour = odlahla), width = .15, size = 1, alpha = .6) +
+  scale_colour_manual(values = c(`TRUE` = "#c0392b", `FALSE` = "grey55"), guide = "none") +
+  scale_y_continuous(labels = scales::label_number(big.mark = " ")) +
+  facet_wrap(~panel, scales = "free_y", ncol = 3) +
+  labs(title = nadpis(paste0("Odľahlé hodnoty sa vyskytujú pri ", 
+                             n_prem_odl, 
+                             " z ", 
+                             length(premenne),
+                             " premenných (", n_odlahlych, " z ", n_hodnot, " hodnôt)")),
+       subtitle = "Červené body = mimo 1,5 × IQR; jednotky sú uvedené v názve každého panelu",
+       x = NULL, y = "Hodnota v jednotke uvedenej v názve panelu") +
+  theme(strip.text = element_text(size = 8))
+```
+
+Najextrémnejšie pozorovania (podľa vzdialenosti od hranice v násobkoch
+IQR):
+
+```{r}
+#| label: outliers_top
+#| code-summary: "Najextrémnejšie odľahlé pozorovania"
+
+odlahle |>
+  filter(odlahla) |>
+  slice_max(vzdialenost, n = 10, with_ties = FALSE) |>
+  transmute(Premenná = popisky[as.character(premenna)], Krajina = country, Rok = year,
+            Hodnota = hodnota, `Vzdialenosť od hranice (× IQR)` = vzdialenost) |>
+  knitr::kable(digits = 2, format.args = list(decimal.mark = ","))
+```
+
+### Nezvyčajné medziročné zmeny Giniho koeficientu
+
+V paneli je dôležité aj to, či sa hodnota krajiny nezmenila z roka na
+rok neobvykle prudko. Také skoky môžu byť skutočné (kríza), ale aj
+metodické (zmena spôsobu zisťovania príjmov v EU-SILC).
+
+```{r}
+#| label: outliers_jumps
+#| code-summary: "Najväčšie medziročné zmeny Gini v rámci krajiny"
+
+skoky <- dat |>
+  arrange(country, year) |>
+  group_by(country) |>
+  mutate(zmena = gini_index - lag(gini_index)) |>   # zmena oproti predchádzajúcemu roku
+  ungroup() |>
+  filter(!is.na(zmena))
+
+# typická veľkosť medziročnej zmeny pre porovnanie
+sd_zmeny <- sd(skoky$zmena)
+
+skoky |>
+  slice_max(abs(zmena), n = 8, with_ties = FALSE) |>
+  transmute(Krajina = country, 
+            Rok = year, 
+            `Gini (predchádzajúci rok)` = gini_index - zmena,
+            `Gini (daný rok)` = gini_index, 
+            `Zmena (body)` = zmena) |>
+  knitr::kable(digits = 1, format.args = list(decimal.mark = ","))
+```
+
+```{r}
+#| label: outliers_jumps_text
+#| code-summary: "Hodnoty pre text o medziročných zmenách"
+
+# smerodajná odchýlka medziročnej zmeny Giniho indexu (body)
+fmt(sd_zmeny, 2)
+
+# najväčšia medziročná zmena: veľkosť, krajina a rok
+max_skok <- skoky |> slice_max(abs(zmena), n = 1, with_ties = FALSE)
+max_skok |> select(country, year, zmena)
+```
+
+Typická medziročná zmena Giniho koeficientu je malá (smerodajná odchýlka
+`r fmt(sd_zmeny, 2)` bodu), najväčšia zmena dosahuje
+`r fmt(abs(max_skok$zmena), 1)` bodu (`r max_skok$country`, rok
+`r max_skok$year`). Takéto skoky môžu súvisieť s reálnymi udalosťami,
+ale aj s metodickými zmenami v zisťovaní EU-SILC; zo samotných dát to
+rozlíšiť nemožno. Keďže ide o ojedinelé zmeny a všetky hodnoty sú vo
+vecne prípustnom rozsahu, ponechávame ich bez úprav.
+
+```{r}
+#| label: outliers_decision_prep
+#| code-summary: "Pomocné texty pre rozhodnutie o odľahlých hodnotách"
+
+# krajiny s odľahlým HDP na obyvateľa
+gdp_krajiny <- unique(odlahle$country[odlahle$premenna == "gdp" & odlahle$odlahla])
+gdp_krajiny_text <- if (length(gdp_krajiny) == 0) "žiadne" else paste(gdp_krajiny, collapse = ", ")
+
+# odľahlé hodnoty miery nezamestnanosti: koľko, z ktorých krajín a rokov
+unemp_odl <- odlahle |> filter(premenna == "unemp", odlahla)
+
+unemp_odl_text <- if (nrow(unemp_odl) == 0) {
+  "sa odľahlé hodnoty nevyskytujú."
+} else {
+  paste0("ide o ", nrow(unemp_odl), " pozorovaní (krajiny: ", krajiny_text(unemp_odl$country),
+         "; roky ", min(unemp_odl$year), "–", max(unemp_odl$year),
+         "). Sú to skutočné obdobia vysokej nezamestnanosti, ktorých vplyv na nerovnosť chceme modelom zachytiť.")
+}
+unemp_odl_text
+```
+
+### Rozhodnutie
+
+Odľahlých je `r n_odlahlych` z `r n_hodnot` hodnôt
+(`r fmt(100 * n_odlahlych / n_hodnot, 1)` %). Žiadnu hodnotu
+**neodstraňujeme ani neupravujeme**, a to z týchto dôvodov:
+
+- ide o **skutočné štatistické údaje**, nie o chyby zápisu (všetky
+  hodnoty sú vo vecne prípustnom rozsahu). Pri HDP na obyvateľa sú
+  odľahlé hodnoty z krajín: `r gdp_krajiny_text`.
+  `r if (any(c("Luxembourg", "Ireland") %in% gdp_krajiny)) "Pri Luxembursku a Írsku ukazovateľ nadhodnocujú špecifické faktory (cezhraniční pracovníci a finančný sektor, resp. účtovné efekty nadnárodných firiem), no stále ide o oficiálne údaje, ktoré bežne používa aj literatúra." else ""`
+- pri miere nezamestnanosti `r unemp_odl_text`
+- panel je malý (27 krajín), odstránením celých krajín by sme stratili
+  informáciu a zmenili porovnateľnosť vzorky.
+
+Aby odľahlé hodnoty model neovládali, **logaritmujeme HDP na obyvateľa**
+(je to súčasne súčasť Kuznetsovej špecifikácie) a obyčajnú regresiu
+porovnávame s regularizovaným modelom `ridge`, ktorý zmenšuje
+koeficienty navzájom korelovaných prediktorov. V kapitole o modeloch
+zároveň urobíme **kontrolu robustnosti**: hlavný model odhadneme aj bez
+Luxemburska a Írska, ktoré majú najextrémnejšie hodnoty HDP na
+obyvateľa, a porovnáme výsledky.
+
+# Prieskumná analýza dát (EDA)
+
+V nasledujúcej kapitole popisujeme dáta pomocou tabuliek a grafov.
+Cieľom je pochopiť rozdelenie premenných, rozdiely medzi krajinami a
+vzťahy medzi premennými ešte pred odhadom modelov. Zistenia z EDA na
+konci kapitoly slúžia ako východisko pre voľbu modelov.
+
+Vo všetkých grafoch zvýrazňujeme Slovensko, pretože primárnym
+používateľom analýzy sú slovenské ministerstvá; zvýraznenie umožňuje
+rýchlo porovnať Slovensko s ostatnými krajinami EÚ-27.
+
+```{r}
+#| label: eda_setup
+#| code-summary: "Pomocné objekty a funkcie pre EDA"
+
+# pracovný dataset (rovnaký ako v kapitole o nezvyčajných hodnotách)
+dat <- DF_wo_na
+
+# farba na zvýraznenie Slovenska vo všetkých grafoch
+farba_sk <- "#c0392b"
+je_sk <- \(x) x == "Slovakia"
+
+# posledný rok v dátach
+rok_max <- max(dat$year)
+
+# slovné vyjadrenie sily a smeru korelácie (aby text vždy zodpovedal číslu)
+popis_kor <- function(r, pad = c("nom", "ak")) {
+  pad <- match.arg(pad)
+  sila <- as.character(cut(abs(r), breaks = c(-Inf, .3, .5, .7, Inf),
+                           labels = c("slabá", "mierna", "stredne silná", "silná")))
+  txt <- paste(sila, ifelse(r < 0, "záporná", "kladná"))
+  # akuzatív (napr. "má miernu kladnú koreláciu")
+  if (pad == "ak") {
+    txt <- stringr::str_replace_all(txt, c("stredne silná" = "stredne silnú", "slabá" = "slabú",
+                                           "mierna" = "miernu", "silná" = "silnú",
+                                           "záporná" = "zápornú", "kladná" = "kladnú"))
+  }
+  txt
+}
+
+# výber jedného z dvoch slov podľa znamienka čísla
+smer <- function(r, ak_zaporne, ak_kladne) ifelse(r < 0, ak_zaporne, ak_kladne)
+```
+
+## Rozdelenie Giniho koeficientu
+
+Najprv sumarizujeme všetky číselné premenné.
+
+```{r}
+#| label: eda_summary
+#| code-summary: "Súhrnné štatistiky premenných"
+
+# základné charakteristiky každej premennej cez všetky krajiny a roky
+dat |>
+  select(all_of(premenne)) |>
+  pivot_longer(everything(), names_to = "premenna", values_to = "hodnota") |>
+  mutate(premenna = factor(premenna, levels = premenne)) |>
+  group_by(premenna) |>
+  summarise(Priemer = mean(hodnota), Medián = median(hodnota), `Smer. odchýlka` = sd(hodnota),
+            Minimum = min(hodnota), Maximum = max(hodnota), .groups = "drop") |>
+  mutate(Premenná = popisky[as.character(premenna)], .before = 1) |>
+  select(-premenna) |>
+  knitr::kable(digits = 2, format.args = list(decimal.mark = ","))
+```
+
+Rozdelenie cieľovej premennej porovnávame s Ginim pred sociálnymi
+transfermi. Rozdiel medzi nimi je prvý náznak toho, ako veľmi sociálny
+systém nerovnosť znižuje.
+
+```{r}
+#| label: eda_gini_dist
+#| code-summary: "Graf 1: rozdelenie Giniho koeficientu pred a po sociálnych transferoch"
+
+# priemerné zníženie Gini vplyvom transferov (body)
+rozdiel_transfery <- mean(dat$gini_bst - dat$gini_index)
+
+dat |>
+  select(gini_index, gini_bst) |>
+  pivot_longer(everything(), names_to = "typ", values_to = "gini") |>
+  mutate(typ = factor(typ, levels = c("gini_bst", "gini_index"),
+                      labels = c("Pred sociálnymi transfermi", "Po sociálnych transferoch (disponibilný príjem)"))) |>
+  ggplot(aes(gini, fill = typ)) +
+  geom_density(alpha = .55, colour = NA) +
+  scale_fill_manual(values = c("grey55", "steelblue"), name = NULL) +
+  labs(title = nadpis(paste0("Sociálne transfery znižujú Giniho koeficient v priemere o ",
+                             fmt(rozdiel_transfery, 1), " bodu")),
+       x = "Giniho koeficient (0–100)", y = "Hustota pozorovaní") +
+  theme(legend.position = "bottom")
+```
+
+**Zistenie:** medián Giniho koeficientu disponibilného príjmu je
+`r fmt(median(dat$gini_index), 1)` bodu (rozpätie
+`r fmt(min(dat$gini_index), 1)` až `r fmt(max(dat$gini_index), 1)`),
+pred sociálnymi transfermi `r fmt(median(dat$gini_bst), 1)` bodu.
+Sociálne transfery teda znižujú nerovnosť v priemere o
+`r fmt(rozdiel_transfery, 1)` bodu a rozdelenie sa po transferoch posúva
+k nižším hodnotám.
+
+## Rozdiely medzi krajinami
+
+```{r}
+#| label: eda_countries
+#| fig-height: 7
+#| code-summary: "Graf 2: Giniho koeficient podľa krajín"
+
+# podiel variability Gini vysvetlený samotnou príslušnosťou ku krajine (R² z regresie na krajinu)
+podiel_medzi <- summary(lm(gini_index ~ country, data = dat))$r.squared
+
+dat |>
+  mutate(zvyraznit = if_else(je_sk(country), "SK", "ostatné"),
+         country = fct_reorder(country, gini_index, .fun = median)) |>
+  ggplot(aes(country, gini_index, fill = zvyraznit)) +
+  geom_boxplot(outlier.size = 1) +
+  scale_fill_manual(values = c("SK" = farba_sk, "ostatné" = "grey80"), guide = "none") +
+  coord_flip() +
+  labs(title = nadpis(paste0("Rozdiely medzi krajinami tvoria ", fmt(100 * podiel_medzi, 0),
+                             " % variability Giniho koeficientu")),
+       subtitle = "Slovensko zvýraznené červenou",
+       x = NULL, y = paste0("Giniho koeficient disponibilného príjmu (0–100), roky 2010–", rok_max))
+```
+
+```{r}
+#| label: eda_sk_rank
+#| code-summary: "Poradie Slovenska v poslednom roku"
+
+# poradie Slovenska v poslednom roku (1 = najnižšia nerovnosť)
+d_posl <- dat |> filter(year == rok_max)
+poradie_sk <- rank(d_posl$gini_index)[je_sk(d_posl$country)]
+gini_sk <- d_posl$gini_index[je_sk(d_posl$country)]
+```
+
+**Zistenie:** samotná príslušnosť ku krajine vysvetľuje
+`r fmt(100 * podiel_medzi, 0)` % celkového rozptylu Giniho koeficientu,
+rozdiely medzi krajinami sú teda väčšie než zmeny v čase v rámci jednej
+krajiny. Slovensko malo v roku `r rok_max` Giniho koeficient
+`r fmt(gini_sk, 1)` bodu, čo znamená `r poradie_sk`. miesto z
+`r nrow(d_posl)` krajín zoradených od najnižšej nerovnosti (priemer
+EÚ-27: `r fmt(mean(d_posl$gini_index), 1)`).
+
+## Sociálne výdavky a nerovnosť
+
+```{r}
+#| label: eda_social
+#| code-summary: "Graf 3: sociálne výdavky a Giniho koeficient"
+
+# korelácia v celej vzorke a v rámci krajín (po odpočítaní priemeru krajiny)
+kor_soc <- cor(dat$social_exp, dat$gini_index)
+vnutri <- dat |>
+  group_by(country) |>
+  mutate(g = gini_index - mean(gini_index), s = social_exp - mean(social_exp)) |>
+  ungroup()
+kor_soc_vnutri <- cor(vnutri$g, vnutri$s)
+
+ggplot(dat, aes(social_exp, gini_index)) +
+  geom_point(aes(colour = je_sk(country)), alpha = .6) +
+  geom_smooth(method = "lm", formula = y ~ x, colour = "black") +
+  scale_colour_manual(values = c(`TRUE` = farba_sk, `FALSE` = "grey55"), guide = "none") +
+  labs(title = nadpis(paste0("Krajiny s vyššími sociálnymi výdavkami majú ",
+                             smer(kor_soc, "nižšiu", "vyššiu"), " nerovnosť (r = ", fmt(kor_soc, 2), ")")),
+       subtitle = "Červené body = Slovensko",
+       x = "Výdavky na sociálnu ochranu (% HDP)", y = "Giniho koeficient disponibilného príjmu (0–100)")
+```
+
+**Zistenie:** v celej vzorke je korelácia `r fmt(kor_soc, 2)`
+(`r popis_kor(kor_soc)`). Ak však porovnávame len zmeny **v rámci
+jednotlivých krajín** v čase, korelácia je `r fmt(kor_soc_vnutri, 2)`
+(`r popis_kor(kor_soc_vnutri)`). Jednoduchý graf teda ukazuje len časť
+obrazu a vzťah treba overiť v regresii s kontrolnými premennými.
+
+Zaujímavejší pohľad na vplyv sociálnych výdavkov ponúka **redistribučný
+efekt**, teda zníženie Giniho koeficientu vplyvom transferov (Gini pred
+transfermi mínus Gini po transferoch).
+
+```{r}
+#| label: eda_redistribution
+#| code-summary: "Graf 4: sociálne výdavky a redistribučný efekt"
+
+dat_red <- dat |> mutate(redistribucia = gini_bst - gini_index)
+kor_red <- cor(dat_red$social_exp, dat_red$redistribucia)
+
+ggplot(dat_red, aes(social_exp, redistribucia)) +
+  geom_point(aes(colour = je_sk(country)), alpha = .6) +
+  geom_smooth(method = "lm", formula = y ~ x, colour = "black") +
+  scale_colour_manual(values = c(`TRUE` = farba_sk, `FALSE` = "grey55"), guide = "none") +
+  labs(title = nadpis(paste0("Vyššie sociálne výdavky súvisia s ", smer(kor_red, "menším", "väčším"),
+                             " zníženiami nerovnosti (r = ", fmt(kor_red, 2), ")")),
+       subtitle = "Červené body = Slovensko",
+       x = "Výdavky na sociálnu ochranu (% HDP)",
+       y = "Zníženie Gini vplyvom transferov (body)")
+
+# if (abs(kor_red) > abs(kor_soc)) "silnejší" else "slabší"
+```
+
+**Zistenie:** korelácia medzi výškou sociálnych výdavkov a
+redistribučným efektom je `r fmt(kor_red, 2)` (`r popis_kor(kor_red)`).
+Vzťah je `r if (abs(kor_red) > abs(kor_soc)) "silnejší" else "slabší"`
+než pri Giniho koeficiente po transferoch (`r fmt(kor_soc, 2)`), čo je
+pochopiteľné: redistribučný efekt meria priamo to, čo sociálne výdavky
+robia.
+
+## Príjem na obyvateľa a nerovnosť
+
+```{r}
+#| label: eda_kuznets
+#| code-summary: "Graf 5: HDP na obyvateľa a Giniho koeficient (Kuznets)"
+
+# kvadratický model v logaritme HDP (rovnaký tvar ako teoretický model Kuznetsovej krivky)
+dat_k <- dat |> mutate(ln_gdp = log(gdp))
+fit_k <- lm(gini_index ~ ln_gdp + I(ln_gdp^2), data = dat_k)
+b1 <- coef(fit_k)[["ln_gdp"]]; b2 <- coef(fit_k)[["I(ln_gdp^2)"]]
+r2_k <- summary(fit_k)$r.squared
+tvar_k <- if (b2 < 0) "obráteného U" else "U"
+
+# bod zlomu v USD (PPP) a či leží v pozorovanom rozsahu
+zlom_gdp <- exp(-b1 / (2 * b2))
+zlom_v_rozsahu <- zlom_gdp >= min(dat$gdp) & zlom_gdp <= max(dat$gdp)
+
+ggplot(dat_k, aes(ln_gdp, gini_index)) +
+  geom_point(aes(colour = je_sk(country)), alpha = .6) +
+  geom_smooth(method = "lm", formula = y ~ x + I(x^2), colour = "black") +
+  scale_colour_manual(values = c(`TRUE` = farba_sk, `FALSE` = "grey55"), guide = "none") +
+  labs(title = nadpis(paste0("Bez ďalších faktorov má vzťah HDP a nerovnosti tvar ", tvar_k,
+                             " (R² = ", fmt(r2_k, 2), ")")),
+       subtitle = "Kvadratický trend v logaritme HDP; červené body = Slovensko",
+       x = "Logaritmus HDP na obyvateľa (ln USD, PPP, stále ceny)",
+       y = "Giniho koeficient disponibilného príjmu (0–100)")
+```
+
+**Zistenie:** kvadratický člen je `r smer(b2, "záporný", "kladný")`
+(`r fmt(b2, 2)`), takže fitovaná krivka má tvar `r tvar_k`.
+`r if (b2 < 0) paste0("Vrchol by ležal pri HDP približne ", format(round(zlom_gdp, -2), big.mark = " ", scientific = FALSE), " USD (PPP) na obyvateľa, čo ", if (zlom_v_rozsahu) "je" else "nie je", " v rámci pozorovaného rozpätia.") else paste0("Minimum krivky by ležalo pri HDP približne ", format(round(zlom_gdp, -2), big.mark = " ", scientific = FALSE), " USD (PPP) na obyvateľa.")`
+Vysvetlenou časťou variability je len `r fmt(100 * r2_k, 0)` % (R²), a
+ide o jednoduchý pohľad bez kontrolných premenných a bez zohľadnenia
+rozdielov medzi krajinami. Platnosť Kuznetsovej hypotézy preto formálne
+testujeme až v kapitole o modeloch. Pre porovnanie, Oczki et al. (2017)
+zistili v krajinách EÚ v rokoch 2004–2013 tvar U, nie obrátené U.
+
+## Vývoj v čase
+
+```{r}
+#| label: eda_time
+#| fig-height: 5
+#| code-summary: "Graf 6: vývoj Giniho koeficientu v čase"
+
+# priemer, minimum a maximum EÚ-27 v každom roku, pre obe verzie Gini
+rocny <- dat |>
+  select(country, year, gini_index, gini_bst) |>
+  pivot_longer(c(gini_index, gini_bst), names_to = "typ", values_to = "gini") |>
+  mutate(typ = factor(typ, levels = c("gini_bst", "gini_index"),
+                      labels = c("Pred sociálnymi transfermi", "Po sociálnych transferoch")))
+
+eu_priemer <- rocny |>
+  group_by(typ, year) |>
+  summarise(priemer = mean(gini), minimum = min(gini), maximum = max(gini), .groups = "drop")
+sk_rad <- rocny |> filter(je_sk(country))
+
+# zmena priemeru EÚ-27 medzi prvým a posledným rokom (disponibilný príjem)
+zmena_eu <- with(eu_priemer |> filter(typ == "Po sociálnych transferoch"),
+                 priemer[year == max(year)] - priemer[year == min(year)])
+
+ggplot(eu_priemer, aes(year)) +
+  geom_ribbon(aes(ymin = minimum, ymax = maximum), fill = "grey88") +
+  geom_line(aes(y = priemer, colour = "Priemer EÚ-27"), linewidth = 1) +
+  geom_line(data = sk_rad, aes(y = gini, colour = "Slovensko"), linewidth = 1) +
+  scale_colour_manual(values = c("Priemer EÚ-27" = "grey25", "Slovensko" = farba_sk), name = NULL) +
+  facet_wrap(~typ) +
+  labs(title = nadpis(paste0("Priemerný Giniho koeficient disponibilného príjmu sa v EÚ za ",
+                             max(dat$year) - min(dat$year), " rokov ", smer(zmena_eu, "znížil", "zvýšil"), " o ", fmt(abs(zmena_eu), 1), " bodu")),
+       subtitle = "Sivé pásmo = rozpätie od najnižšej po najvyššiu hodnotu v EÚ-27",
+       x = "Rok", y = "Giniho koeficient (0–100)") +
+  theme(legend.position = "bottom")
+```
+
+**Zistenie:** priemer EÚ-27 po transferoch sa pohyboval len v úzkom
+rozpätí
+`r fmt(min(eu_priemer$priemer[eu_priemer$typ == "Po sociálnych transferoch"]), 1)`
+až
+`r fmt(max(eu_priemer$priemer[eu_priemer$typ == "Po sociálnych transferoch"]), 1)`
+bodu, Giniho koeficient je teda v čase veľmi stabilný. Slovensko sa
+počas celého obdobia pohybuje
+`r if (all(sk_rad$gini[sk_rad$typ == "Po sociálnych transferoch"] < eu_priemer$priemer[eu_priemer$typ == "Po sociálnych transferoch"])) "pod" else "okolo"`
+priemerom EÚ-27 (disponibilný príjem).
+
+## Nezamestnanosť a vzdelanie
+
+```{r}
+#| label: eda_controls
+#| fig-height: 4.5
+#| code-summary: "Graf 7: nezamestnanosť, vzdelanie a Giniho koeficient"
+
+kor_unemp <- cor(dat$unemp, dat$gini_index)
+kor_edu <- cor(dat$education, dat$gini_index)
+
+dat |>
+  select(country, gini_index, Nezamestnanosť = unemp, `Podiel s VŠ vzdelaním` = education) |>
+  pivot_longer(c(Nezamestnanosť, `Podiel s VŠ vzdelaním`), names_to = "premenna", values_to = "hodnota") |>
+  ggplot(aes(hodnota, gini_index)) +
+  geom_point(aes(colour = je_sk(country)), alpha = .6) +
+  geom_smooth(method = "lm", formula = y ~ x, colour = "black") +
+  scale_colour_manual(values = c(`TRUE` = farba_sk, `FALSE` = "grey55"), guide = "none") +
+  facet_wrap(~premenna, scales = "free_x") +
+  labs(title = nadpis(paste0("Nerovnosť súvisí s nezamestnanosťou (r = ", fmt(kor_unemp, 2),
+                             ") aj so vzdelaním (r = ", fmt(kor_edu, 2), ")")),
+       subtitle = "Červené body = Slovensko",
+       x = "Hodnota premennej (%)", y = "Giniho koeficient disponibilného príjmu (0–100)")
+```
+
+**Zistenie:** nezamestnanosť má s Giniho koeficientom
+`r popis_kor(kor_unemp, "ak")` koreláciu (`r fmt(kor_unemp, 2)`), podiel
+obyvateľov s vysokoškolským vzdelaním `r popis_kor(kor_edu, "ak")`
+koreláciu (`r fmt(kor_edu, 2)`). Smer vzťahov
+`r if (kor_unemp > 0) "zodpovedá" else "nezodpovedá"` očakávaniu pre
+nezamestnanosť (vyššia nezamestnanosť, vyššia nerovnosť). Oczki et al.
+(2017) našli v krajinách EÚ kladný a štatisticky významný vzťah k
+nerovnosti pri nezamestnanosti aj pri podiele vysokoškolsky vzdelaných;
+v našich dátach je korelácia so vzdelaním
+`r smer(kor_edu, "záporná", "kladná")`,
+`r if_else(kor_edu > 0, "čo ich zisteniu zodpovedá", "čo sa od ich zistenia líši; jednoduchá korelácia však nezohľadňuje rozdiely medzi krajinami ani ostatné premenné")`.
+
+## Štruktúra sociálnych výdavkov
+
+```{r}
+#| label: eda_structure
+#| fig-height: 7
+#| code-summary: "Graf 8: štruktúra sociálnych výdavkov podľa krajín"
+
+# posledný rok, ktorý má údaje o štruktúre výdavkov
+rok_struktura <- SE_structure |> filter(!is.na(expenditure)) |> pull(time) |> max()
+
+# slovenské názvy oblastí sociálnej ochrany
+oblasti <- c(SICK_DIS = "Choroba a invalidita", OLD_SRV = "Staroba a pozostalí",
+             FAM = "Rodina a deti", UNE = "Nezamestnanosť", HOU_EXCL = "Bývanie a sociálne vylúčenie")
+
+struktura <- SE_structure |>
+  filter(time == rok_struktura, !is.na(expenditure)) |>
+  mutate(oblast = factor(oblasti[as.character(spfunc)], levels = oblasti))
+
+# priemerná výška výdavkov na každú oblasť (cez krajiny)
+priemer_oblast <- struktura |>
+  group_by(oblast) |>
+  summarise(priemer = mean(expenditure), .groups = "drop") |>
+  arrange(desc(priemer))
+
+# krajiny zoradené podľa celkových výdavkov
+poradie_krajin <- struktura |>
+  group_by(geo) |>
+  summarise(spolu = sum(expenditure), .groups = "drop") |>
+  arrange(spolu) |>
+  pull(geo)
+
+struktura |>
+  mutate(geo = factor(geo, levels = poradie_krajin)) |>
+  ggplot(aes(geo, expenditure, fill = oblast)) +
+  geom_col() +
+  coord_flip() +
+  scale_fill_brewer(palette = "Set2", name = NULL) +
+  labs(title = nadpis(paste0("Najväčšiu časť sociálnych výdavkov tvorí oblasť „",
+                             tolower(as.character(priemer_oblast$oblast[1])), "“ (v priemere ",
+                             fmt(priemer_oblast$priemer[1], 1), " % HDP)")),
+       subtitle = nadpis(paste0("Rok ", rok_struktura, ", vybrané oblasti sociálnej ochrany")),
+       x = "Krajina (kód Eurostatu)", y = "Výdavky (% HDP)") +
+  guides(fill = guide_legend(nrow = 2)) +
+  theme(legend.position = "bottom")
+```
+
+**Zistenie:** v roku `r rok_struktura` tvorila najväčšiu časť výdavkov
+oblasť „`r tolower(as.character(priemer_oblast$oblast[1]))`“
+(`r fmt(priemer_oblast$priemer[1], 1)` % HDP), nasledovala oblasť
+„`r tolower(as.character(priemer_oblast$oblast[2]))`“
+(`r fmt(priemer_oblast$priemer[2], 1)` % HDP). Najmenšie výdavky smerujú
+na oblasť
+„`r tolower(as.character(priemer_oblast$oblast[nrow(priemer_oblast)]))`“
+(`r fmt(priemer_oblast$priemer[nrow(priemer_oblast)], 1)` % HDP).
+`r if (as.character(priemer_oblast$oblast[1]) == "Staroba a pozostalí") "Keďže najväčšiu položku tvoria dôchodky, pri výsledkoch pre celkové sociálne výdavky treba myslieť na to, že časť efektu môže súvisieť s dôchodkami a so starnutím populácie, ktoré v modeli nekontrolujeme (Oczki et al., 2017, zistili významný vzťah medzi indexom závislosti starých ľudí a nerovnosťou v krajinách EÚ-15). Podľa Fourniera a Johansson (2016) navyše dôchodkové výdavky nemajú na nerovnosť viditeľný vplyv." else "Pri interpretácii celkových sociálnych výdavkov preto treba myslieť na to, že efekt jednotlivých oblastí sa môže líšiť."`
+
+## Vzťahy medzi premennými
+
+```{r}
+#| label: eda_corr
+#| fig-width: 8
+#| fig-height: 6.5
+#| code-summary: "Graf 9: korelačná matica"
+
+# krátke názvy pre os grafu; HDP vstupuje v logaritme (ako v modeli)
+kratke <- c(gini_index = "Gini (po)", 
+            gini_bst = "Gini (pred)", 
+            social_exp = "Soc. výdavky",
+            unemp = "Nezamestnanosť", 
+            education = "VŠ vzdelanie", 
+            arop = "Riziko chudoby",
+            iqsr = "S80/S20", 
+            ln_gdp = "ln(HDP/obyv.)", 
+            health_exp = "Zdravotníctvo")
+
+kor_data <- dat |>
+  mutate(ln_gdp = log(gdp)) |>
+  select(any_of(c("gini_index", "gini_bst", "social_exp", "unemp", "education",
+                  "arop", "iqsr", "ln_gdp", "health_exp")))
+
+kor_mat <- cor(kor_data)
+
+kor_dlhe <- kor_mat |>
+  as.data.frame() |>
+  rownames_to_column("a") |>
+  pivot_longer(-a, names_to = "b", values_to = "r") |>
+  mutate(a = factor(kratke[a], levels = kratke[colnames(kor_data)]),
+         b = factor(kratke[b], levels = kratke[colnames(kor_data)]))
+
+# vysvetľujúce premenné (bez alternatívnych mier nerovnosti) a ich korelácia s Gini
+vysv <- intersect(c("social_exp", "unemp", "education", "ln_gdp", "health_exp"), colnames(kor_data))
+kor_s_gini <- kor_mat["gini_index", vysv]
+najsilnejsia <- names(which.max(abs(kor_s_gini)))
+
+# najsilnejšia korelácia dvoch vysvetľujúcich premenných navzájom
+kor_vysv <- kor_mat[vysv, vysv]
+kor_vysv[lower.tri(kor_vysv, diag = TRUE)] <- NA
+max_par <- which(abs(kor_vysv) == max(abs(kor_vysv), na.rm = TRUE), arr.ind = TRUE)[1, ]
+par_nazvy <- c(rownames(kor_vysv)[max_par[1]], colnames(kor_vysv)[max_par[2]])
+par_r <- kor_vysv[max_par[1], max_par[2]]
+
+ggplot(kor_dlhe, aes(a, b, fill = r)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = fmt(r, 2)), size = 3.2) +
+  scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b", limits = c(-1, 1),
+                       name = "Korelácia") +
+  labs(title = nadpis(paste0("Spomedzi vysvetľujúcich premenných súvisí s Gini najviac premenná „",
+                             kratke[najsilnejsia], "“ (r = ", fmt(kor_s_gini[najsilnejsia], 2), ")")),
+       x = NULL, y = NULL) +
+  scale_y_discrete(limits = rev) +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1))
+```
+
+**Zistenie:** spomedzi vysvetľujúcich premenných má s Giniho
+koeficientom najsilnejší vzťah premenná „`r kratke[najsilnejsia]`“ (r =
+`r fmt(kor_s_gini[najsilnejsia], 2)`,
+`r popis_kor(kor_s_gini[najsilnejsia])` korelácia). Navzájom najviac
+súvisia premenné „`r kratke[par_nazvy[1]]`“ a „`r kratke[par_nazvy[2]]`“
+(r = `r fmt(par_r, 2)`). Alternatívne miery nerovnosti sú s Giniho
+koeficientom prepojené: riziko chudoby (r =
+`r fmt(kor_mat["gini_index", "arop"], 2)`) a pomer S80/S20 (r =
+`r fmt(kor_mat["gini_index", "iqsr"], 2)`).
+
+## Závery z EDA pre výber modelu
+
+```{r}
+#| label: eda_lag
+#| code-summary: "Perzistencia Giniho koeficientu (korelácia s hodnotou z predchádzajúceho roka)"
+
+# korelácia Gini v roku t s Gini v roku t-1 (v rámci krajiny)
+lagy <- dat |>
+  arrange(country, year) |>
+  group_by(country) |>
+  mutate(gini_lag = lag(gini_index)) |>
+  ungroup() |>
+  filter(!is.na(gini_lag))
+kor_lag <- cor(lagy$gini_index, lagy$gini_lag)
+```
+
+1.  **Rozdiely medzi krajinami tvoria `r fmt(100 * podiel_medzi, 0)` %
+    variability** Giniho koeficientu. Model bez informácie o krajine
+    bude predikovať úroveň nerovnosti len obmedzene, preto v kapitole o
+    modeloch porovnáme aj rozšírený model s indikátormi krajín.
+2.  **Gini je v čase veľmi perzistentný:** korelácia s hodnotou z
+    predchádzajúceho roka je `r fmt(kor_lag, 2)`. Preto testovaciu
+    vzorku volíme **časovo** (najnovšie roky, nie náhodné riadky) a ako
+    naivný základ použijeme priemer Giniho indexu z tréningovej vzorky.
+3.  **Kuznetsova hypotéza:** jednoduchý kvadratický vzťah má tvar
+    `r tvar_k` (R² = `r fmt(r2_k, 2)`). Do modelu preto zaraďujeme
+    logaritmus HDP na obyvateľa aj jeho druhú mocninu a formálne ich
+    testujeme.
+4.  **Sociálne výdavky:** vzťah k Gini po transferoch je
+    `r popis_kor(kor_soc)` (r = `r fmt(kor_soc, 2)`), k redistribučnému
+    efektu `r popis_kor(kor_red)` (r = `r fmt(kor_red, 2)`). V rámci
+    jednej krajiny v čase je korelácia s Gini
+    `r popis_kor(kor_soc_vnutri)`, preto pridáme model s fixnými efektmi
+    krajín.
+5.  **Vysvetľujúce premenné sú navzájom prepojené** (najsilnejšie
+    „`r kratke[par_nazvy[1]]`“ a „`r kratke[par_nazvy[2]]`“, r =
+    `r fmt(par_r, 2)`), čo je dôvod použiť regularizovaný model (ridge),
+    ktorý koeficienty stabilizuje.
+6.  **Alternatívne miery nerovnosti** (riziko chudoby, S80/S20) sú s
+    Gini silne prepojené (r = `r fmt(kor_mat["gini_index", "arop"], 2)`
+    a `r fmt(kor_mat["gini_index", "iqsr"], 2)`), preto ich ponechávame
+    len ako možné alternatívne cieľové premenné pri kontrole
+    robustnosti.
+7.  **Odľahlé hodnoty** neodstraňujeme, HDP logaritmujeme a v kapitole o
+    modeloch urobíme kontrolu robustnosti bez najextrémnejších krajín.
+8.  **Výdavky na zdravotníctvo** majú v poslednom roku doplnené hodnoty
+    (posledná známa hodnota), preto ich vstup do modelu berieme ako
+    doplnkový a výsledky overíme porovnaním modelov s nimi a bez nich .
+
+# Modely a predikcia
+
+Na základe záverov z EDA pri tvorbe modelov zohľadňujeme tieto body:
+
+1.  hlavný model predikuje Giniho index (úroveň nerovnosti) bez
+    informácie o krajine,
+2.  rozšírený model pridáva indikátory krajín, pretože väčšinu
+    variability tvoria rozdiely medzi krajinami,
+3.  testovaciu vzorku volíme **časovo** (najnovšie roky, nie náhodné
+    riadky) a ako naivný základ použijeme priemer Giniho indexu z
+    tréningovej vzorky,
+4.  kontrolu robustnosti robíme bez krajín s najextrémnejšími hodnotami
+    HDP na obyvateľa.
+
+## Rozdelenie na trénovaciu a testovaciu vzorku
+
+Vzorku nemôžeme rozdeliť náhodne funkciou `initial_split()`, pretože
+máme panelové dáta (27 krajín v rokoch 2010–2024) a Giniho index je v
+čase veľmi perzistentný. Náhodné rozdelenie by do testu mohlo dať napr.
+Slovensko 2017 a do tréningu Slovensko 2016 a 2018, testovacia chyba by
+tak bola príliš optimistická. Preto delíme časovo: tréning = roky
+2010–2021, test = posledné tri roky 2022–2024 (približne 80 : 20).
+Testovaciu množinu použijeme raz, na konci.
+
+```{r}
+#| label: rozdelenie
+#| code-summary: "Rozdelenie vzorky"
+
+# premenné pre Kuznetsov tvar a krajina ako faktor (pre umelé premenné v recepte)
+DF_model <- DF_wo_na |>
+  mutate(ln_gdp = log(gdp), # logaritmus HDP na obyvateľa
+         ln_gdp_2 = ln_gdp^2, # jeho druhá mocnina (Kuznetsova krivka)
+         country = factor(country))
+
+# časové rozdelenie: tréning = 2010–2021, test = 2022–2024
+DF_train <- DF_model |> filter(year <= 2021)
+DF_test  <- DF_model |> filter(year >  2021)
+```
+
+Rozdelenie robíme ešte pred definovaním receptov. Recepty sa odhadujú
+len z tréningových dát (napríklad priemery a smerodajné odchýlky pri
+štandardizácii), preto musí byť tréningová množina známa skôr, než
+recept vytvoríme; inak by informácia z testovacích rokov prenikla do
+predspracovania. Logaritmus HDP a jeho druhú mocninu môžeme vytvoriť
+pred rozdelením, pretože sa počítajú pre každý riadok samostatne a
+nevyužívajú informáciu z iných pozorovaní.
+
+```{r}
+#| label: krizova_validacia
+#| code-summary: "Zloženia krížovej validácie"
+
+# 10 zložení krížovej validácie, len z tréningových dát
+set.seed(2026) # reprodukovateľné zloženia
+DF_folds <- vfold_cv(DF_train, v = 10, strata = gini_index) # 10 zložení, stratifikácia podľa Gini
+```
+
+Hlavnou metrikou, ktorú sme zvolili vopred, je **RMSE** (v bodoch Giniho
+indexu, viac trestá veľké chyby), doplnkovou **MAE** (priemerná
+absolútna chyba, robustnejšia voči odľahlým hodnotám).
+
+Medián Giniho indexu je v tréningu
+`r fmt(median(DF_train$gini_index), 1)` a v teste
+`r fmt(median(DF_test$gini_index), 1)` bodu. Pri časovom rozdelení
+stratifikáciu nepoužívame, pretože o zaradení pozorovania rozhoduje rok,
+a rozdiel mediánov by preto mohol odrážať vývoj nerovnosti v čase.
+`r if_else(abs(median(DF_train$gini_index) - median(DF_test$gini_index)) < 0.5, "Mediány sa takmer nelíšia. To nie je problém, ale potvrdenie stability Giniho indexu v čase (EDA, graf 6): testovacie roky majú podobnú úroveň nerovnosti ako tréningové, takže testovaciu chybu neskreslí posun celkovej úrovne nerovnosti.", "Mediány sa líšia o viac ako pol bodu, testovacia chyba preto zachytí aj posun celkovej úrovne nerovnosti v čase.")`
+
+Stratifikácia v kóde sa týka iného kroku. Zloženia krížovej validácie v
+rámci tréningových dát sú náhodné a funkcia `vfold_cv()` ich vytvára so
+stratifikáciou podľa Giniho indexu (`strata = gini_index`), aby malo
+každé zloženie podobné rozdelenie cieľovej premennej. Časové rozdelenie
+na tréning a test teda stratifikované nie je, zloženia krížovej
+validácie áno. Keďže tie isté krajiny sú v tréningu v susedných rokoch,
+chyba z krížovej validácie bude skôr optimistická a poctivý odhad dá až
+testovacia množina.
+
+**Chyba na tréningových a testovacích dátach.** Chyba na tréningových
+dátach je optimistická, pretože model tieto pozorovania pri odhade
+videl. Testovacia RMSE je poctivejší odhad toho, o koľko bodov Giniho
+indexu sa model typicky pomýli pri nových pozorovaniach, teda v rokoch,
+ktoré pri odhade nepoužil.
+
+## Recept a špecifikácie modelov
+
+Recept zapisuje predspracovanie dát, zahŕňa dva kroky, ktoré
+regularizované modely potrebujú: umelé premenné a štandardizáciu. Všetky
+modely majú rovnaké predspracovanie a líšia sa len výberom prediktorov,
+takže rozdiely vo výsledkoch možno pripísať prediktorom a modelu.
+
+Prediktory vyberáme podľa hypotéz a Záverov z EDA. Nepoužívame
+`gini_bst`, `arop` ani `iqsr`: sú to iné miery tej istej nerovnosti
+(EDA, bod 6), model by „predikoval Gini Ginim“.
+
+- **Recept 1**: základný model z Kuznetsovej hypotézy
+
+- **Recept 2**: pridané **indikátory krajín**; nakoľko EDA ukázala, že
+  väčšinu variability Giniho indexu tvoria rozdiely medzi krajinami, a v
+  teste sú tie isté krajiny, takže je to legitímna informácia;
+
+- **Recept 3**: rozširuje druhý model o výdavky na zdravotníctvo.
+
+```{r}
+#| label: recept
+#| code-summary: "Recept a špecifikácie modelov"
+
+# M1: hlavný model z hypotéz
+recept_m1 <- recipe(gini_index ~ ln_gdp + ln_gdp_2 + social_exp + education + unemp,
+                    data = DF_train) |>
+  step_normalize(all_numeric_predictors())
+
+# M2: hlavný model + indikátory krajín
+recept_m2 <- recipe(gini_index ~ ln_gdp + ln_gdp_2 + social_exp + education + unemp + country,
+                    data = DF_train) |>
+  step_dummy(all_nominal_predictors()) |> # krajina -> 26 umelých premenných 0/1
+  step_normalize(all_numeric_predictors())
+
+# M3: hlavný model + indikátory krajín + výdavky na zdravotníctvo
+recept_m3 <- recipe(gini_index ~ ln_gdp + ln_gdp_2 + social_exp + education + unemp +
+                      health_exp + country,
+                    data = DF_train) |>
+  step_dummy(all_nominal_predictors()) |>
+  step_normalize(all_numeric_predictors())
+```
+
+```{r}
+#| label: recept_prep_bake
+#| code-summary: "Ukážka spracovaných tréningových dát (recept M2)"
+
+# prep() vypočíta priemery a smerodajné odchýlky z tréningu, bake() vráti spracované dáta
+recept_m2 |>
+  prep() |>
+  bake(new_data = NULL) |>
+  head()
+```
+
+**Zistenie:** prediktory sú po štandardizácii bezrozmerné čísla okolo
+nuly (kladné = nad priemerom tréningu), z krajiny vznikli umelé premenné
+(napr. `country_Slovakia`), tiež štandardizované. Giniho index zostal v
+pôvodných bodoch, lebo je to závislá premenná. Regularizovaný model
+(ridge) dostáva recept M3 (so všetkými premennými), aby ho bolo možné
+férovo porovnať s obyčajnou regresiou na tých istých prediktoroch
+(`wf_m3`).
+
+**Špecifikácia modelov:** obyčajná regresia (engine `lm`) a
+regularizovaný model ridge (engine `glmnet`), v ktorom sa penalizácia
+ladí.
+
+```{r}
+#| label: specifikacia
+#| code-summary: "Špecifikácie modelov"
+
+# obyčajná regresia funkciou lm()
+lm_spec <- linear_reg() |>
+  set_engine("lm")
+
+# ridge, penalizácia sa ladí
+ridge_spec <- linear_reg(penalty = tune(), mixture = 0) |>     
+  set_engine("glmnet")
+```
+
+**Workflow** spája recept a špecifikáciu modelu do jedného objektu,
+ktorý sa odhaduje naraz.
+
+```{r}
+#| label: workflow
+#| code-summary: "Workflow"
+
+# workflow = recept + model
+wf_m1 <- workflow() |> 
+  add_recipe(recept_m1) |> 
+  add_model(lm_spec)
+
+wf_m2 <- workflow() |> 
+  add_recipe(recept_m2) |> 
+  add_model(lm_spec)
+
+wf_m3 <- workflow() |> 
+  add_recipe(recept_m3) |> 
+  add_model(lm_spec)
+
+ridge_wf1 <- workflow() |> 
+  add_recipe(recept_m1) |> 
+  add_model(ridge_spec)
+
+ridge_wf3 <- workflow() |> 
+  add_recipe(recept_m3) |> 
+  add_model(ridge_spec)
+
+regresne_metriky <- metric_set(rmse, mae, rsq)   # metriky pre krížovú validáciu
+```
+
+## Naivný základ
+
+Naivný základ je laťka: model, ktorý ju neprekoná, nemá pre predikciu
+zmysel. Naivný základ sme definovali ako priemer Giniho indexu z
+tréningovej vzorky 2010–2021 (rovnaká predikcia pre všetky krajiny a
+roky). Predikcie pre testovaciu množinu pripravíme teraz, vyhodnotíme
+ich až v porovnaní s finálnym modelom.
+
+**Prečo sme ako naivný základ zvolili priemer z tréningu, a nie poslednú
+pozorovanú hodnotu.** Zadanie pripúšťa ako naivný základ priemer alebo
+poslednú hodnotu; zvolili sme priemer z tréningovej vzorky z troch
+dôvodov:
+
+1.  Chceme, aby základ bol porovnateľný s modelmi M1–M3 aj v krížovej
+    validácii. Priemer sa odhaduje z tréningových dát bez ohľadu na ich
+    poradie, kým „posledná hodnota krajiny“ vyžaduje, aby každá krajina
+    mala v tréningu pozorovanie z bezprostredne predchádzajúceho
+    obdobia. Pri zloženiach krížovej validácie, ktoré náhodne vyberajú
+    riadky z celého obdobia 2010–2021, takéto pozorovanie nemusí
+    existovať.
+2.  Posledná hodnota je v skutočnosti predikcia špecifická pre krajinu:
+    využíva informáciu o úrovni nerovnosti v danej krajine, a to robia
+    aj modely M2 a M3 prostredníctvom indikátorov krajín. Jej zaradenie
+    by tak porovnávalo model s informáciou o krajine s iným modelom s
+    informáciou o krajine, a nie so skutočne naivným odhadom.
+3.  Priemer je jednoznačne definovaný a nezávisí od toho, ktorý rok
+    tréningu je posledný.
+
+Priznávame, že pri paneli s trvalými rozdielmi medzi krajinami je
+priemer slabá laťka, takže zlepšenie oproti nemu (kapitola Finálny model
+na testovacej vzorke) treba čítať opatrne: veľká časť zlepšenia pochádza
+z toho, že modely poznajú krajinu. Silnejší základ (posledná hodnota
+krajiny) uvádzame v kapitole Obmedzenia analýzy.
+
+```{r}
+#| label: naivny_zaklad
+#| code-summary: "Naivný základ: priemer"
+
+# naivný základ: priemer Gini z tréningovej vzorky
+priemer_train <- mean(DF_train$gini_index)
+
+# testovacie dáta + predikcia naivného základu
+predikcie_test <- DF_test |>
+  mutate(pred_priemer  = priemer_train) 
+```
+
+**Zistenie:** priemerný Giniho index v tréningovej vzorke je
+`r fmt(priemer_train, 1)` bodu; to je predikcia naivného základu pre
+každú krajinu a každý testovací rok. Keďže úroveň Giniho indexu závisí
+najmä od krajiny (EDA, bod 1), očakávame, že modely s informáciou o
+krajine budú od tejto laťky výrazne presnejšie.
+
+## Lineárna regresia
+
+Lineárne modely M1 až M3 hodnotíme **10-násobnou krížovou validáciou**
+len na tréningových dátach. Zloženia (foldy) sú náhodné. Tie isté
+krajiny sú však v tréningu v susedných rokoch, takže chyba z krížovej
+validácie bude skôr optimistická; poctivé porovnanie dá až testovacia
+množina. Modely však porovnávame a vyberáme len podľa krížovej
+validácie; testovaciu množinu použijeme až na záverečné overenie jedného
+finálneho modelu.
+
+```{r}
+#| label: linearna_regresia_cv
+#| code-summary: "Lineárna regresia: krížová validácia"
+
+# odhad každého workflow na 10 zloženiach
+cv_m1 <- fit_resamples(wf_m1, resamples = DF_folds, metrics = regresne_metriky)
+cv_m2 <- fit_resamples(wf_m2, resamples = DF_folds, metrics = regresne_metriky)
+cv_m3 <- fit_resamples(wf_m3, resamples = DF_folds, metrics = regresne_metriky)
+
+# priemer a štandardná chyba metrík cez zloženia
+cv_lm <- bind_rows(pred_m1 = collect_metrics(cv_m1),
+                   pred_m2 = collect_metrics(cv_m2),
+                   pred_m3 = collect_metrics(cv_m3),
+                   .id = "model") |>
+  select(model, .metric, mean, std_err)
+cv_lm
+
+# hodnoty pre texty
+cv_rmse_m1 <- cv_lm |> filter(model == "pred_m1", .metric == "rmse")
+cv_rmse_m2 <- cv_lm |> filter(model == "pred_m2", .metric == "rmse")
+cv_rmse_m3 <- cv_lm |> filter(model == "pred_m3", .metric == "rmse")
+cv_rsq_m1  <- cv_lm |> filter(model == "pred_m1", .metric == "rsq")
+cv_rsq_m2  <- cv_lm |> filter(model == "pred_m2", .metric == "rsq")
+```
+
+Výsledky krížovej validácie interpretujeme v zistení na konci tejto
+podkapitoly. Ako veľmi sa chyba hlavného modelu M1 líši medzi
+jednotlivými zloženiami, ukazuje nasledujúci graf, ktorý vychádza z
+výstupu `collect_metrics()` bez zhrnutia (`summarize = FALSE`). Graf nie
+je pre výber modelu nevyhnutný, ilustruje však, prečo sa nespoliehame na
+jedno rozdelenie: chyba závisí od toho, ktoré krajiny a roky padli do
+odloženého zloženia. Preto pracujeme s priemerom cez všetky zloženia a s
+jeho štandardnou chybou. Priemer hodnôt z grafu je rovnaký ako RMSE
+modelu M1 v súhrnnej tabuľke vyššie.
+
+```{r}
+#| label: linearna_regresia_zlozenia
+#| code-summary: "RMSE modelu M1 v jednotlivých zloženiach"
+
+collect_metrics(cv_m1, summarize = FALSE) |>   # jeden riadok za zloženie a metriku
+  filter(.metric == "rmse") |>
+  ggplot(aes(x = id, y = .estimate)) +
+  geom_col(fill = "grey60") +
+  labs(title = nadpis(paste0("Chyba modelu M1 sa medzi zloženiami líši, v priemere je ",
+                             fmt(cv_rmse_m1$mean, 2), " bodu")),
+       x = "Zloženie krížovej validácie", y = "RMSE (body Giniho indexu)")
+```
+
+Krížová validácia slúžila len na **odhad chyby a výber modelu**: v
+každom zložení vznikol iný, dočasný model. Na koeficienty a na predikciu
+testovacej vzorky potrebujeme jeden model odhadnutý zo všetkých
+tréningových dát, preto každý workflow ešte raz odhadneme funkciou
+`fit()` na celej tréningovej množine. Pri hlavnom modeli M1 sa pozrieme
+na štandardizované koeficienty.
+
+Krížová validácia teda odpovedá na otázku, ako presne bude model
+predikovať, a odhad na celej tréningovej množine dáva samotný model; pri
+ňom sa z celej tréningovej množiny odhadne aj štandardizácia
+prediktorov. Prečo majú koeficienty pri ln HDP a (ln HDP)² podobnú
+absolútnu hodnotu s opačným znamienkom, vysvetľujeme v zistení nižšie.
+
+```{r}
+#| label: linearna_regresia_fit
+#| code-summary: "Odhad lineárnych modelov na tréningu a koeficienty M1"
+
+fit_m1 <- fit(wf_m1, data = DF_train) 
+fit_m2 <- fit(wf_m2, data = DF_train)
+fit_m3 <- fit(wf_m3, data = DF_train)
+
+# štandardizované koeficienty M1 zoradené podľa absolútnej hodnoty
+koef_m1 <- tidy(fit_m1) |>
+  filter(term != "(Intercept)") |>
+  arrange(desc(abs(estimate)))
+koef_m1
+
+koef_m3 <- tidy(fit_m3) |>
+  filter(term != "(Intercept)") |>
+  arrange(desc(abs(estimate)))
+koef_m3
+
+# korelácia ln HDP a jeho druhej mocniny v tréningu (vysvetľuje koeficienty M1)
+kor_ln_gdp <- cor(DF_train$ln_gdp, DF_train$ln_gdp_2)
+```
+
+**Zistenie:** hlavný model M1 (bez informácie o krajine) má v krížovej
+validácii RMSE `r fmt(cv_rmse_m1$mean, 2)` bodu (štandardná chyba
+`r fmt(cv_rmse_m1$std_err, 2)`) a $R^2$ = `r fmt(cv_rsq_m1$mean, 2)`.
+Model s indikátormi krajín M2 má RMSE `r fmt(cv_rmse_m2$mean, 2)` a
+$R^2$ = `r fmt(cv_rsq_m2$mean, 2)`, teda
+`r if_else(cv_rmse_m1$mean - cv_rmse_m2$mean > cv_rmse_m1$std_err, "zreteľne nižšiu chybu (rozdiel je väčší ako jedna štandardná chyba)", "nie zreteľne nižšiu chybu (rozdiel je menší ako jedna štandardná chyba)")`.
+To zodpovedá bodu 1 Záverov z EDA: veľkú časť nerovnosti vysvetľuje
+samotná príslušnosť ku krajine. Indikátory krajín zachytávajú stálu
+úroveň nerovnosti každej krajiny (inštitúcie, daňový systém, trh práce),
+preto koeficienty ostatných premenných v M2 a M3 opisujú už len **zmeny
+v rámci krajiny v čase**, nie rozdiely medzi krajinami.
+
+Model M3 pridáva výdavky na zdravotníctvo a má RMSE
+`r fmt(cv_rmse_m3$mean, 2)` (štandardná chyba
+`r fmt(cv_rmse_m3$std_err, 2)`).
+`r if_else(cv_rmse_m2$mean - cv_rmse_m3$mean > cv_rmse_m2$std_err, "Zlepšenie oproti M2 je väčšie ako jedna štandardná chyba, výdavky na zdravotníctvo teda k predikcii niečo pridávajú. Ich hodnoty za rok 2024 sú však doplnené (posledná známa hodnota), preto tento prínos čítame opatrne.", "Rozdiel oproti M2 je menší ako jedna štandardná chyba, výdavky na zdravotníctvo teda predikciu zreteľne nezlepšujú. Nízku chybu M3 treba pripísať najmä indikátorom krajín, ktoré má spoločné s M2, nie výdavkom na zdravotníctvo.")`
+
+Najväčší štandardizovaný koeficient v M1 má premenná `r koef_m1$term[1]`
+(`r fmt(koef_m1$estimate[1], 2)` bodu na jednu smerodajnú odchýlku).
+Koeficienty pri ln HDP a (ln HDP)² vychádzajú veľké, s opačným
+znamienkom a podobnou absolútnou hodnotou. Dôvod: v rozsahu HDP krajín
+EÚ je (ln HDP)² takmer lineárnou funkciou ln HDP (korelácia
+`r fmt(kor_ln_gdp, 3)`), model teda účinok rozdelí medzi dve takmer
+rovnaké premenné a ich efekty sa navzájom vyrovnávajú. Preto ich
+jednotlivo neinterpretujeme; tvar Kuznetsovej krivky testujeme v
+podkapitole Overenie hypotéz o vzťahoch.
+
+Výdavky na zdravotníctvo z modelu M3 dodatočne nevyraďujeme, hoci ich
+prínos k predikcii je malý. Pravidlo výberu (najnižšia RMSE v krížovej
+validácii) sme stanovili vopred a vyradenie premennej až na základe
+výsledkov by bolo ďalším, neplánovaným kolom výberu modelu. Ako ukáže
+porovnanie modelov, podľa pravidla jednej štandardnej chyby by bol
+rovnocennou voľbou jednoduchší model M2.
+
+## Regularizovaný model (ridge)
+
+Model M3 má spolu s indikátormi krajín a výdavkami na zdravotníctvo vyše
+30 prediktorov, ktoré sú navzájom prepojené (EDA, bod 5), preto skúšame
+regularizáciu. Penalizáciu ladíme mriežkou a krížovou validáciou na tých
+istých zloženiach ako lineárne modely. Giniho index má malú mierku
+(chyby okolo niekoľkých bodov), preto mriežky posúvame k menším hodnotám
+penalizácie. Minimum RMSE nesmie ležať na okraji mriežky, inak treba
+rozsah rozšíriť.
+
+Penalizáciu vyberáme funkciou `select_best()`, teda hodnotu s najnižšou
+RMSE, v súlade s pravidlom výberu modelov. Funkcia
+`select_by_one_std_err()` by vybrala najväčšiu penalizáciu, ktorej RMSE
+je od najlepšej vzdialená najviac o jednu štandardnú chybu; tento
+prístup nepoužívame, aby sa pravidlo výberu pri ridge nelíšilo od
+pravidla pre ostatné modely.
+
+```{r}
+#| label: ridge
+#| code-summary: "Ridge: ladenie penalizácie"
+
+# rovnaká mriežka penalizácie pre oba ridge modely, aby boli výsledky porovnateľné
+ridge_grid <- grid_regular(penalty(range = c(-3, 2)), 
+                           levels = 30)   # 30 hodnôt od 0,001 do 100
+
+# ridge s prediktormi M1 (bez krajín), len pre porovnanie v grafe
+ridge_res1 <- tune_grid(ridge_wf1, # workflow s penalty = tune()
+                        resamples = DF_folds, # tie isté zloženia ako pri LM
+                        grid = ridge_grid,
+                        metrics = regresne_metriky)
+autoplot(ridge_res1) # RMSE, MAE a R² podľa penalizácie
+show_best(ridge_res1, metric = "rmse", n = 3)
+
+# ridge s prediktormi M3
+ridge_res3 <- tune_grid(ridge_wf3,
+                        resamples = DF_folds,
+                        grid = ridge_grid,
+                        metrics = regresne_metriky)
+show_best(ridge_res3, metric = "rmse", n = 3) # tri najlepšie penalizácie podľa RMSE
+# finálny ridge berieme s prediktormi M3: má rovnaké prediktory ako obyčajná regresia M3,
+# s ktorou ho porovnávame, a nižšiu chybu ako ridge s prediktormi M1 (graf vyššie)
+ridge_best3 <- select_best(ridge_res3, metric = "rmse") # penalizácia s najnižšou RMSE
+
+# finálny ridge na celej tréningovej množine
+ridge_final <- finalize_workflow(ridge_wf3, ridge_best3) |>
+  fit(data = DF_train)
+
+# cesta koeficientov: ako sa koeficienty menia s penalizáciou
+ridge_final |>
+  extract_fit_engine() |>             # pôvodný objekt glmnet
+  tidy() |>                           # term, step, estimate, lambda, dev.ratio
+  filter(term != "(Intercept)") |>
+  ggplot(aes(x = lambda, y = estimate, group = term)) +
+  geom_line(alpha = 0.6) +
+  scale_x_log10() +                   # logaritmická os penalizácie
+  labs(title = "S rastúcou penalizáciou ridge zmenšuje všetky koeficienty k nule",
+       x = "Penalizácia λ (logaritmická mierka)",
+       y = "Koeficient (štandardizovaný prediktor)")
+
+```
+
+**Zistenie:** najnižšiu RMSE v krížovej validácii má ridge pri
+penalizácii λ = `r fmt(ridge_best3$penalty, 3)` (RMSE
+`r fmt(show_best(ridge_res3, metric = "rmse", n = 1)$mean, 3)` bodu).
+`r if_else(ridge_best3$penalty == min(ridge_grid$penalty), "Optimum leží na dolnom okraji mriežky, teda pri takmer nulovej penalizácii: ridge sa tu správa takmer ako obyčajná regresia a penalizácia predikcii nepomáha.", if_else(ridge_best3$penalty == max(ridge_grid$penalty), "Optimum leží na hornom okraji mriežky, rozsah penalizácie by bolo treba rozšíriť.", "Optimum leží vnútri mriežky, rozsah penalizácie je teda zvolený dostatočne."))`
+Na grafe cesty koeficientov vidno, že s rastúcou penalizáciou sa všetky
+koeficienty zmenšujú k nule, ale žiadny nie je presne nulový.
+
+### Porovnanie modelov podľa krížovej validácie
+
+Všetky modely boli hodnotené na tých istých zloženiach, takže ich RMSE
+možno porovnať priamo.
+
+```{r}
+#| label: porovnanie_cv
+#| code-summary: "Porovnanie modelov podľa krížovej validácie"
+
+# čitateľné názvy modelov (výber z pomenovaného vektora, ako v prednáške 10)
+nazvy_modelov <- c(
+  pred_priemer  = "Naivný odhad: priemer z tréningu",
+  pred_m1       = "M1: hlavný model",
+  pred_m2       = "M2: M1 + krajiny",
+  pred_m3       = "M3: M1 + krajiny + zdravotníctvo",
+  pred_ridge    = "Ridge (prediktory M3)")
+
+cv_tabulka <- bind_rows(
+  pred_m1       = collect_metrics(cv_m1) |> filter(.metric == "rmse"),
+  pred_m2       = collect_metrics(cv_m2) |> filter(.metric == "rmse"),
+  pred_m3       = collect_metrics(cv_m3) |> filter(.metric == "rmse"),
+  pred_ridge    = show_best(ridge_res3, metric = "rmse", n = 1),
+  .id = "model"
+) |>
+  select(model, mean, std_err) |>
+  arrange(mean)
+
+cv_tabulka |>
+  mutate(model = unname(nazvy_modelov[model])) |>    # čitateľné názvy
+  knitr::kable(digits = 3, format.args = list(decimal.mark = ","),
+               col.names = c("Model", "RMSE (krížová validácia)", "Štandardná chyba"))
+
+najlepsi_cv <- slice_min(cv_tabulka, mean, n = 1)    # model s najnižšou RMSE v CV
+najlepsi_cv
+
+# obyčajná regresia M3 a ridge s rovnakými prediktormi (pre text)
+cv_m3_ols <- cv_tabulka |> filter(model == "pred_m3")
+cv_ridge  <- cv_tabulka |> filter(model == "pred_ridge")
+cv_m2_tab <- cv_tabulka |> filter(model == "pred_m2")
+
+# modely, ktoré sa od najlepšieho nedajú rozlíšiť
+hranica_1se <- najlepsi_cv$mean + najlepsi_cv$std_err
+pod_hranicou <- cv_tabulka |> filter(mean <= hranica_1se)
+
+# workflow pre každý model pod rovnakým názvom ako v cv_tabulka
+workflowy <- list(
+  pred_m1    = wf_m1,
+  pred_m2    = wf_m2,
+  pred_m3    = wf_m3,
+  pred_ridge = finalize_workflow(ridge_wf3, ridge_best3))  # ridge s vybranou penalizáciou, ešte neodhadnutý
+
+wf_final <- workflowy[[najlepsi_cv$model]]   # workflow modelu s najnižšou RMSE v CV
+```
+
+**Zistenie:** pravidlo výberu sme stanovili vopred: finálny model je ten
+s **najnižšou RMSE v krížovej validácii**. Je ním model
+„`r nazvy_modelov[najlepsi_cv$model]`“ (`r fmt(najlepsi_cv$mean, 3)`,
+štandardná chyba `r fmt(najlepsi_cv$std_err, 3)`). **Tento model
+vyberáme ako finálny**; testovacia vzorka v ďalšej podkapitole výber
+nemení, len nezávisle odhadne jeho chybu na nových rokoch.
+
+Náskok najlepšieho modelu je však malý. Hranica jednej štandardnej chyby
+je `r fmt(najlepsi_cv$mean, 3)` + `r fmt(najlepsi_cv$std_err, 3)` =
+`r fmt(hranica_1se, 3)` a pod ňou ležia tieto modely:
+`r paste(unname(nazvy_modelov[pod_hranicou$model]), collapse = ", ")`.
+`r if_else(cv_m2_tab$mean <= hranica_1se, paste0("M2 (", fmt(cv_m2_tab$mean, 3), ") sa od M3 teda nedá rozlíšiť: výdavky na zdravotníctvo znížia RMSE len o ", fmt(cv_m2_tab$mean - cv_m3_ols$mean, 3), " bodu, čo je v rámci náhodného kolísania medzi zloženiami. Podľa pravidla jednej štandardnej chyby by sme volili jednoduchší M2; držíme sa však vopred zvoleného pravidla najnižšej RMSE."), "M2 je nad hranicou, výdavky na zdravotníctvo teda chybu zreteľne znižujú.")`
+Celý skok v presnosti (M1 `r fmt(cv_rmse_m1$mean, 2)` → M2
+`r fmt(cv_rmse_m2$mean, 2)`) robia indikátory krajín; výdavky na
+zdravotníctvo ani regularizácia presnosť predikcie merateľne nezlepšili.
+Obyčajná regresia M3 má RMSE `r fmt(cv_m3_ols$mean, 3)`, ridge s
+rovnakými prediktormi `r fmt(cv_ridge$mean, 3)`.
+`r if_else(abs(cv_m3_ols$mean - cv_ridge$mean) < cv_m3_ols$std_err, "Rozdiel medzi nimi je menší ako jedna štandardná chyba, regularizácia teda predikciu presvedčivo nezlepšila ani nezhoršila; pre interpretáciu je jednoduchšia obyčajná regresia (prednáška 8, blok 7.2).", if_else(cv_ridge$mean < cv_m3_ols$mean, "Ridge má nižšiu chybu o viac ako jednu štandardnú chybu, penalizácia teda pri korelovaných prediktoroch pomohla.", "Obyčajná regresia má nižšiu chybu o viac ako jednu štandardnú chybu, penalizácia teda koeficienty zmenšila viac, než bolo pre predikciu užitočné."))`
+
+Z regularizovaných modelov sme zvolili **ridge**, lebo nechceme
+vyraďovať premenné: všetky prediktory vychádzajú z hypotéz a potrebujeme
+ich koeficienty. Ridge koeficienty len zmenšuje k nule, kým LASSO (a
+elastic net s mixture \> 0) by niektoré, napr. jednu z dvojice ln HDP a
+(ln HDP)², úplne vynulovalo, a tým by sa stratil kvadratický tvar
+Kuznetsovej krivky. Koeficienty ridge nemajú štandardné chyby ani
+p-hodnoty, preto ich nečítame ako test významnosti (prednáška 8, blok 6,
+POZOR).
+
+Elastic net sme nepoužili z rovnakého dôvodu ako LASSO: pri hodnote
+`mixture` väčšej ako nula môže niektoré koeficienty vynulovať a narušiť
+kvadratický tvar Kuznetsovej špecifikácie. Keďže ani ridge podľa
+porovnania vyššie predikciu presvedčivo nezlepšil, ladenie ďalšieho
+parametra (`mixture`) by pravdepodobne neprinieslo zlepšenie, ktoré by
+vyvážilo stratu interpretovateľnosti.
+
+## Finálny model na testovacej vzorke
+
+Model M3 sme vybrali podľa krížovej validácie. Testovaciu množinu teraz
+použijeme **prvý a jediný raz**, na záverečné overenie tohto jedného
+modelu. Funkcia `last_fit()` odhadne workflow M3 na celej tréningovej
+množine a vypočíta metriky na testovacej. Porovnávame ho len s naivným
+základom, ktorý nemá čo ladiť. Ostatné modely (M1, M2, ridge) sme
+porovnali len krížovou validáciou; na teste ich nevyhodnocujeme, aby sa
+test nestal ďalším kolom výberu modelu.
+
+Finálny model a naivný základ porovnávame vopred zvolenou metrikou RMSE
+(doplnkovo MAE).
+
+```{r}
+#| label: finalny_test
+#| code-summary: "Finálny model na testovacej vzorke"
+
+# objekt rozdelenia z našich dvoch množín (časové delenie, nie initial_split)
+split_cas <- make_splits(DF_train, DF_test)
+
+# finálny model: odhad na celom tréningu + prvé a jediné použitie testu 
+final_model <- last_fit(wf_final, split = split_cas, metrics = regresne_metriky)
+collect_metrics(final_model)   # RMSE, MAE a R² finálneho modelu na testovacej množine
+
+# collect_predictions() vráti testovacie dáta so stĺpcom .pred; .row = poradie riadku
+pred_final <- collect_predictions(final_model) |>
+  arrange(.row)
+all.equal(pred_final$gini_index, predikcie_test$gini_index)
+
+# predikcie finálneho modelu pridáme k naivnému priemeru (stĺpec dostane názov modelu)
+predikcie_test[[najlepsi_cv$model]] <- pred_final$.pred
+
+# predikcie pod seba: jeden riadok = krajina × rok × model
+predikcie_dlhe <- predikcie_test |>
+  pivot_longer(starts_with("pred_"), names_to = "model", values_to = "predikcia")
+
+# RMSE a MAE: finálny model a naivný základ (vzorce z prednášky 10)
+metriky_test <- predikcie_dlhe |>
+  summarise(rmse = sqrt(mean((gini_index - predikcia)^2)),   # odmocnina z priemeru štvorcov chýb
+            mae  = mean(abs(gini_index - predikcia)),         # priemer absolútnych chýb
+            .by = model) |>
+  arrange(rmse)
+
+metriky_test |>
+  mutate(model = unname(nazvy_modelov[model])) |>
+  knitr::kable(digits = 2, format.args = list(decimal.mark = ","),
+               col.names = c("Model", "RMSE (test 2022–2024)", "MAE (test 2022–2024)"))
+
+# hodnoty pre texty
+test_m3      <- metriky_test |> filter(model == najlepsi_cv$model)   # finálny model (názov test_m3 ponechávame)
+test_priemer <- metriky_test |> filter(model == "pred_priemer")
+test_rsq_m3  <- collect_metrics(final_model) |> filter(.metric == "rsq")
+```
+
+```{r}
+#| label: finalny_test_graf
+#| code-summary: "Skutočné a predikované hodnoty finálneho modelu na testovacej vzorke"
+
+# skutočné vs. predikované hodnoty finálneho modelu
+predikcie_dlhe |>
+  filter(model == najlepsi_cv$model) |>
+  ggplot(aes(x = predikcia, y = gini_index)) +
+  geom_point(alpha = 0.6) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +   # diagonála: skutočnosť = predikcia
+  labs(title = nadpis(paste0("Na rokoch 2022–2024 sa finálny model mýli typicky o ", fmt(test_m3$rmse, 2),
+                             " bodu, naivný priemer o ", fmt(test_priemer$rmse, 2))),
+       subtitle = "Body na prerušovanej čiare sú presné predikcie",
+       x = "Predikovaný Giniho index (0–100)",
+       y = "Skutočný Giniho index (0–100)")
+```
+
+**Zistenie:** finálny model „`r nazvy_modelov[najlepsi_cv$model]`“ sa na
+rokoch 2022–2024 mýli typicky o `r fmt(test_m3$rmse, 2)` bodu Giniho
+indexu (MAE `r fmt(test_m3$mae, 2)`, $R^2$ =
+`r fmt(test_rsq_m3$.estimate, 2)`). V krížovej validácii mal RMSE
+`r fmt(najlepsi_cv$mean, 2)`,
+`r if_else(test_m3$rmse > najlepsi_cv$mean + 2 * najlepsi_cv$std_err, "na teste je chyba teda zreteľne vyššia; to zodpovedá tomu, že krížová validácia s náhodnými zloženiami pri paneli chybu podhodnocuje a test tvoria novšie roky.", "test teda odhad z krížovej validácie v zásade potvrdil.")`
+Naivný priemer z tréningu sa mýli o `r fmt(test_priemer$rmse, 2)` bodu.
+`r if_else(test_m3$rmse < test_priemer$rmse, paste0("Finálny model znížil chybu oproti naivnému priemeru o ", fmt(100 * (1 - test_m3$rmse / test_priemer$rmse), 0), " %."), "Finálny model neprekonal naivný priemer, na predikciu teda nie je vhodný.")`
+Testovacia množina má len `r nrow(DF_test)` pozorovaní (27 krajín × 3
+roky), preto je aj tento odhad zaťažený náhodou a chyba platí pre
+obdobie podobné rokom 2010–2021.
+
+### Kontrola robustnosti: bez krajín s extrémnym HDP
+
+Odľahlé hodnoty sme neodstránili (kapitola o nezvyčajných hodnotách, EDA
+bod 7). Tu overíme, či menia výsledok: hlavný model M1 odhadneme aj bez
+Luxemburska a Írska. Rozdelenie na tréning a test zostáva rovnaké, len z
+oboch vyradíme tieto dve krajiny. Koeficienty dáme vedľa seba funkciou
+`left_join()` (prednáška 8, blok 5.1).
+
+Kontrolu robustnosti robíme na modeli M1, teda na hypotézovom modeli bez
+indikátorov krajín, v ktorom porovnávame krajiny medzi sebou a z ktorého
+interpretujeme Kuznetsov tvar a efekt sociálnych výdavkov. Práve v ňom
+môžu dve krajiny s extrémnym HDP „ťahať“ krivku. V modeli M3 má každá
+krajina vlastnú umelú premennú, takže Luxembursko a Írsko by svoju
+vysokú úroveň „odniesli“ do vlastnej konštanty a na koeficient pri
+`ln_gdp` by vplývali len málo. Ich vyradenie by M3 takmer nezmenilo a
+vytváralo by zdanie robustnosti, ktorá v skutočnosti nebola overená.
+
+Luxembursko a Írsko vyraďujeme preto, lebo majú najextrémnejšie hodnoty
+HDP na obyvateľa (odľahlé hodnoty HDP majú podľa pravidla 1,5 × IQR
+krajiny: `r gdp_krajiny_text`). Ich HDP nadhodnocujú špecifické faktory
+(cezhraniční pracovníci a finančný sektor v Luxembursku, účtovné efekty
+nadnárodných firiem v Írsku). Kontrolu robustnosti sme avizovali v
+rozhodnutí o odľahlých hodnotách a v Záveroch z EDA (bod 7). Ostatné
+odľahlé hodnoty, najmä vysokú nezamestnanosť, zámerne ponechávame bez
+samostatnej kontroly: ide o skutočné obdobia krízy, ktorých vplyv na
+nerovnosť chceme modelom zachytiť, kým extrémne HDP priamo ovplyvňuje
+test Kuznetsovej krivky.
+
+```{r}
+#| label: robustnost
+#| code-summary: "Kontrola robustnosti bez Luxemburska a Írska"
+
+# tréning bez dvoch krajín s extrémnym HDP
+DF_train_bez <- DF_train |> filter(country != "Luxembourg", country != "Ireland")
+
+fit_m1_bez <- fit(wf_m1, data = DF_train_bez)   # M1 odhadnutý bez LU a IE
+
+# štandardizované koeficienty vedľa seba
+koef_vsetky <- tidy(fit_m1)     |> select(term, vsetky = estimate)
+koef_bez    <- tidy(fit_m1_bez) |> select(term, bez_LU_IE = estimate)
+robust_koef <- left_join(koef_vsetky, koef_bez, by = join_by(term))
+robust_koef
+
+# chyba M1 bez LU a IE krížovou validáciou (len tréningové dáta, test nepoužívame)
+set.seed(2026)
+folds_bez  <- vfold_cv(DF_train_bez, v = 10, strata = gini_index)
+cv_m1_bez  <- fit_resamples(wf_m1, resamples = folds_bez, metrics = regresne_metriky)
+
+robust_cv <- bind_rows(
+  vsetky    = collect_metrics(cv_m1),
+  bez_LU_IE = collect_metrics(cv_m1_bez),
+  .id = "odhad"
+) |>
+  filter(.metric == "rmse") |>
+  select(odhad, mean, std_err)
+robust_cv
+
+# zmenilo sa znamienko niektorého koeficientu?
+zmena_znamienka <- robust_koef |>
+  filter(term != "(Intercept)") |>
+  summarise(pocet = sum(vsetky * bez_LU_IE < 0))   # záporný súčin = koeficienty s opačným znamienkom
+```
+
+**Zistenie:** RMSE modelu M1 v krížovej validácii je so všetkými
+krajinami `r fmt(robust_cv$mean[1], 2)` a bez Luxemburska a Írska
+`r fmt(robust_cv$mean[2], 2)` bodu (štandardná chyba
+`r fmt(robust_cv$std_err[2], 2)`). Chyby sú zmerané na trochu odlišných
+dátach, preto ich čítame len orientačne; hlavnou kontrolou sú znamienka
+koeficientov.
+`r if_else(zmena_znamienka$pocet == 0, "Žiadny koeficient nezmenil znamienko, extrémne hodnoty HDP teda závery neovládajú a logaritmovanie HDP stačilo.", paste0("Znamienko zmenilo ", zmena_znamienka$pocet, " koeficientov, výsledky pre tieto premenné sú teda citlivé na Luxembursko a Írsko a treba ich čítať opatrne."))`
+
+### Uloženie výsledkov pre dashboard
+
+Dashboard modely nepočíta odznova, číta uloženú snímku.
+
+```{r}
+#| label: ulozenie_vysledkov
+#| code-summary: "Uloženie výsledkov modelov pre dashboard"
+
+dir.create("data", showWarnings = FALSE) # priečinok pre snímky (ak existuje, bez varovania)
+snimka_model <- list(metriky_test = metriky_test |> 
+                       mutate(model = unname(nazvy_modelov[model])), # tab RMSE a MAE
+                     metriky_cv = cv_tabulka   |> 
+                       mutate(model = unname(nazvy_modelov[model])),
+                     predikcie = predikcie_dlhe |>
+                       select(country, year, gini_index, model, predikcia) |>
+                       mutate(model = unname(nazvy_modelov[model])),                                 # podklad pre graf skutočné × predikované
+                     vybrany_model = unname(nazvy_modelov[najlepsi_cv$model]),
+                     datum_snimky  = Sys.Date()) # dátum vytvorenia snímky
+
+saveRDS(snimka_model, file.path("data", "model_vysledky.rds"))
+```
+
+Pre prvú stránku dashboardu pripravíme aj tabuľky z dát: kľúčové čísla
+za posledný rok, tabuľku krajín a vývoj v čase. Ukladáme ich do druhej
+snímky.
+
+```{r}
+#| label: ulozenie_tabuliek
+#| code-summary: "Uloženie tabuliek z dát pre dashboard"
+
+rok_posledny <- max(DF_wo_na$year)   # posledný rok v dátach
+
+# tabuľka krajín v poslednom roku, zoradená od najnižšej nerovnosti
+krajiny_posledny <- DF_wo_na |>
+  filter(year == rok_posledny) |>
+  mutate(redistribucia = gini_bst - gini_index) |>   # zníženie Gini vplyvom transferov (body)
+  select(country, gini_index, gini_bst, redistribucia, social_exp, gdp, unemp) |>
+  arrange(gini_index)
+
+# kľúčové čísla pre hodnotové boxy
+kpi <- krajiny_posledny |>
+  summarise(priemer_gini          = mean(gini_index),
+            priemer_redistribucia = mean(redistribucia),
+            kor_soc_gini          = cor(social_exp, gini_index),   # korelácia v poslednom roku
+            pocet_krajin          = n())
+gini_sk   <- krajiny_posledny |> filter(country == "Slovakia")
+poradie_sk <- sum(krajiny_posledny$gini_index < gini_sk$gini_index) + 1   # 1 = najnižšia nerovnosť
+
+# vývoj priemeru EÚ-27 a Slovenska v čase
+vyvoj <- DF_wo_na |>
+  summarise(priemer_eu = mean(gini_index), .by = year) |>
+  left_join(DF_wo_na |> filter(country == "Slovakia") |> select(year, slovensko = gini_index),
+            by = join_by(year)) |>
+  arrange(year)
+
+snimka_tabulky <- list(
+  kpi          = kpi,
+  gini_sk      = gini_sk$gini_index,
+  poradie_sk   = poradie_sk,
+  rok          = rok_posledny,
+  krajiny      = krajiny_posledny,   # podklad pre tabuľku a graf sociálnych výdavkov
+  vyvoj        = vyvoj,              # podklad pre graf vývoja v čase
+  datum_snimky = Sys.Date()          # dátum vytvorenia snímky
+)
+saveRDS(snimka_tabulky, file.path("data", "dashboard_tabulky.rds"))
+
+# kontrola, či dashboard nájde obe snímky (prednáška 10, blok 6.2)
+file.exists(file.path("data", c("model_vysledky.rds", "dashboard_tabulky.rds")))
+```
+
+## Overenie hypotéz o vzťahoch
+
+Hypotézy $H_1$ a $H_2$ sú otázkou **vysvetlenia**, nie predikcie
+(prednáška 8, blok 1). Preto odhadneme lineárnu regresiu funkciou `lm()`
+na **celej vzorke** (2010–2024) v pôvodných jednotkách (bez
+štandardizácie), aby sa koeficienty dali čítať priamo: o koľko bodov sa
+zmení Gini pri zvýšení premennej o jednotku. Čítame `tidy()` (odhad,
+štandardná chyba, p-hodnota) a `glance()` ($R^2$, F-test). Model
+odhadneme bez krajín (M1) aj s krajinami (M2, fixné efekty, EDA body 1 a
+4); M2 využíva len zmeny v rámci krajiny v čase. Celá vzorka obsahuje aj
+testovacie roky 2022–2024. Pri vysvetľovaní to nevadí: nič podľa týchto
+modelov nevyberáme ani neladíme a chybu predikcie z nich nehlásime,
+chceme len čo najpresnejšie odhady koeficientov z dostupných dát. $H_3$
+(prínos k predikcii) overíme porovnaním chýb modelov bez informácie o
+krajine.
+
+Hypotézy sú formulované ako očakávanie o znamienku. Formálne testujeme
+nulovú hypotézu $\beta_j = 0$; ak ju zamietneme a znamienko zodpovedá
+očakávaniu, hypotézu o vzťahu považujeme za podporenú. P-hodnoty
+predpokladajú nezávislé rezíduá s rovnakým rozptylom (prednáška 8, blok
+1.5). V paneli sú pozorovania tej istej krajiny v čase závislé, preto
+štandardné chyby berieme s rezervou.
+
+Hypotézy a spôsob ich overenia uvádza tabuľka 1 v kapitole Hypotézy;
+výsledky overenia zhŕňa tabuľka v kapitole Interpretácia a odporúčanie.
+
+```{r}
+# M1 na celej vzorke, pôvodné jednotky
+hyp_m1 <- lm(gini_index ~ ln_gdp + ln_gdp_2 + social_exp + education + unemp,
+             data = DF_model)
+
+# M2: + krajina (lm() ju sama prevedie na 26 umelých premenných)
+hyp_m2 <- lm(gini_index ~ ln_gdp + ln_gdp_2 + social_exp + education + unemp + country,
+             data = DF_model)
+# M3 sem nepridávame: H1 a H2 sa týkajú HDP a sociálnych výdavkov,
+# výdavky na zdravotníctvo slúžia len na predikciu (porovnanie modelov)
+
+# tidy(): koeficienty s odhadom, štandardnou chybou, t-štatistikou a p-hodnotou
+# glance(): celkové charakteristiky modelu (R², upravené R², sigma, F-test a jeho p-hodnota)
+tidy(hyp_m1)
+glance(hyp_m1) |>
+  select(r.squared, adj.r.squared, sigma, statistic, p.value)
+
+# ekonomické koeficienty modelu s krajinami (bez 26 indikátorov krajín)
+tidy(hyp_m2) |>
+  filter(term == "ln_gdp" | term == "ln_gdp_2" | term == "social_exp" |
+           term == "education" | term == "unemp")
+glance(hyp_m2) |>
+  select(r.squared, adj.r.squared, sigma, statistic, p.value)
+
+# pomocná funkcia na zápis p-hodnoty v texte
+fmt_p <- function(p) if_else(p < 0.001, "< 0,001", paste0("= ", fmt(p, 3)))
+
+# koeficienty pre texty: model bez krajín
+koef_h1 <- tidy(hyp_m1)
+h_b1 <- filter(koef_h1, term == "ln_gdp")$estimate
+h_b2 <- filter(koef_h1, term == "ln_gdp_2")$estimate
+h_p1 <- filter(koef_h1, term == "ln_gdp")$p.value
+h_p2 <- filter(koef_h1, term == "ln_gdp_2")$p.value
+h_soc <- filter(koef_h1, term == "social_exp")$estimate
+h_p_soc <- filter(koef_h1, term == "social_exp")$p.value
+
+# koeficienty pre texty: model s krajinami
+koef_h2    <- tidy(hyp_m2)
+h_b1_fe    <- filter(koef_h2, term == "ln_gdp")$estimate
+h_b2_fe    <- filter(koef_h2, term == "ln_gdp_2")$estimate
+h_p2_fe    <- filter(koef_h2, term == "ln_gdp_2")$p.value
+h_soc_fe   <- filter(koef_h2, term == "social_exp")$estimate
+h_p_soc_fe <- filter(koef_h2, term == "social_exp")$p.value
+
+r2_hyp_m1 <- glance(hyp_m1)$r.squared
+r2_hyp_m2 <- glance(hyp_m2)$r.squared
+
+# bod zlomu Kuznetsovej krivky: ln(HDP) = -b1 / (2 * b2), v USD (PPP) = exp(...)
+h_zlom     <- exp(-h_b1 / (2 * h_b2))
+kuznets_ok <- h_b1 > 0 & h_b2 < 0 & h_p1 < 0.05 & h_p2 < 0.05
+
+# tvar vzťahu podľa znamienok koeficientov (Oczki et al., 2017)
+kuznets_tvar <- if_else(h_b1 > 0 & h_b2 < 0, "obrátené U (Kuznetsova krivka)",
+                        if_else(h_b1 < 0 & h_b2 > 0, "U (opak Kuznetsovej hypotézy)",
+                                if_else(h_b1 < 0 & h_b2 < 0, "klesajúca časť obráteného U",
+                                        "rastúca časť krivky U")))
+# texty s oddelením tisícov pre bod zlomu a rozsah HDP
+h_zlom_text <- format(round(h_zlom, -2), big.mark = " ", scientific = FALSE)               # format() s big.mark (prednáška 10, blok 5.2)
+gdp_min_text <- format(round(min(DF_model$gdp), -2), big.mark = " ", scientific = FALSE)   # format() (prednáška 10)
+gdp_max_text <- format(round(max(DF_model$gdp), -2), big.mark = " ", scientific = FALSE)   # format() (prednáška 10)
+
+kuznets_fe <- h_b1_fe > 0 & h_b2_fe < 0 & h_p2_fe < 0.05
+soc_ok     <- h_soc < 0 & h_p_soc < 0.05
+soc_fe_ok  <- h_soc_fe < 0 & h_p_soc_fe < 0.05
+```
+
+```{r}
+#| label: hypotezy_rezidua
+#| code-summary: "Rezíduá modelu M1 (celá vzorka)"
+
+# rezíduá proti odhadnutým hodnotám (prednáška 8, blok 1.5)
+augment(hyp_m1) |>
+  ggplot(aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed") +   # nulové rezíduum
+  labs(title = "Rezíduá modelu M1 okolo nuly",
+       x = "Odhadnutý Giniho index (0–100)", y = "Rezíduum (body)")
+```
+
+Rezíduá majú pri metóde najmenších štvorcov vždy priemer nula; graf
+slúži na kontrolu, či nemajú zjavný tvar alebo rastúci rozptyl. Keďže
+model M1 neobsahuje krajinu, pozorovania tej istej krajiny majú podobné
+rezíduá a môžu v grafe tvoriť zhluky. To zodpovedá závislosti pozorovaní
+v paneli, pre ktorú berieme štandardné chyby s rezervou.
+
+```{r}
+#| label: hypotezy_h2_struktura
+#| code-summary: "H2: hraničný efekt jednotlivých oblastí sociálnych výdavkov"
+
+# štruktúra výdavkov do širokého tvaru: jeden stĺpec = jedna oblasť (% HDP)
+struktura_siroka <- SE_structure |>
+  mutate(country = geo_dic$full_name[match(geo, geo_dic$code_name)]) |>  # MIMO PREDNÁŠOK: match() – kód krajiny na názov (ako v data_join)
+  select(country, year = time, spfunc, expenditure) |>
+  pivot_wider(names_from = spfunc, values_from = expenditure)     # MIMO PREDNÁŠOK: pivot_wider() – opak pivot_longer()
+
+DF_struktura <- DF_wo_na |>
+  mutate(ln_gdp = log(gdp), ln_gdp_2 = ln_gdp^2) |>
+  left_join(struktura_siroka, by = join_by(country, year)) |>
+  drop_na(OLD_SRV, SICK_DIS, FAM, UNE, HOU_EXCL)                  # len roky so známou štruktúrou
+
+# celkové sociálne výdavky nahradíme piatimi oblasťami
+hyp_struktura <- lm(gini_index ~ ln_gdp + ln_gdp_2 + OLD_SRV + SICK_DIS + FAM + UNE +
+                      HOU_EXCL + education + unemp,
+                    data = DF_struktura)
+
+koef_struktura <- tidy(hyp_struktura) |>
+  filter(term == "OLD_SRV" | term == "SICK_DIS" | term == "FAM" |
+           term == "UNE" | term == "HOU_EXCL") |>
+  mutate(oblast = unname(oblasti[term])) |>                       # slovenské názvy oblastí z EDA
+  arrange(estimate)
+koef_struktura
+
+oblast_najsilnejsia <- slice_min(koef_struktura, estimate, n = 1)  # najzápornejší hraničný efekt
+```
+
+```{r}
+#| label: hypotezy_alternativne
+#| code-summary: "Kontrola robustnosti: alternatívne miery nerovnosti"
+
+# ten istý model M1 s inou cieľovou premennou (EDA, bod 6)
+hyp_arop <- lm(arop ~ ln_gdp + ln_gdp_2 + social_exp + education + unemp, data = DF_model)
+hyp_iqsr <- lm(iqsr ~ ln_gdp + ln_gdp_2 + social_exp + education + unemp, data = DF_model)
+
+alternativne <- bind_rows(
+  gini = tidy(hyp_m1),
+  arop = tidy(hyp_arop),
+  iqsr = tidy(hyp_iqsr),
+  .id = "cielova_premenna"
+) |>
+  filter(term == "ln_gdp" | term == "ln_gdp_2" | term == "social_exp") |>
+  select(cielova_premenna, term, estimate, p.value)
+alternativne
+
+# zhoduje sa znamienko koeficientu sociálnych výdavkov pri všetkých troch mierach?
+soc_alt <- alternativne |> filter(term == "social_exp")
+soc_alt_zhoda <- sum(soc_alt$estimate * h_soc < 0) == 0          # TRUE = žiadny koeficient nemá opačné znamienko
+```
+
+$H_3$ (prínos k predikcii) overíme porovnaním modelu **M0**, ktorý
+obsahuje iba ekonomickú výkonnosť (ln HDP a jeho druhú mocninu, model z
+výskumnej otázky 3), s rozšírenými modelmi. **M1 bez nezamestnanosti**
+pridáva sociálne výdavky a vzdelanie a **M1** aj mieru nezamestnanosti;
+ani jeden nepozná krajinu. **M2** pridáva k M1 indikátory krajín a
+**M3** aj výdavky na zdravotníctvo. Porovnanie M1 s M0 ukazuje prínos
+samotných ekonomických a sociálnych ukazovateľov, porovnanie M2 a M3 s
+M0 prínos faktorov krajiny a výdavkov na zdravotníctvo. Postup je
+rovnaký ako pri výbere modelu: tie isté zloženia krížovej validácie a
+RMSE so štandardnou chybou. Testovaciu množinu tu nepoužívame, tá slúži
+len na overenie finálneho modelu.
+
+```{r}
+#| label: hypotezy_h3
+#| code-summary: "H3: prínos ukazovateľov, faktorov krajiny a výdavkov na zdravotníctvo k presnosti predikcie"
+
+# M0: len ekonomická výkonnosť (Kuznetsov tvar)
+recept_m0 <- recipe(gini_index ~ ln_gdp + ln_gdp_2, data = DF_train) |>
+  step_normalize(all_numeric_predictors())
+# M1 bez nezamestnanosti
+recept_m1_bez_u <- recipe(gini_index ~ ln_gdp + ln_gdp_2 + social_exp + education,
+                          data = DF_train) |>
+  step_normalize(all_numeric_predictors())
+
+wf_m0       <- workflow() |> add_recipe(recept_m0)       |> add_model(lm_spec)
+wf_m1_bez_u <- workflow() |> add_recipe(recept_m1_bez_u) |> add_model(lm_spec)
+
+# krížová validácia na tých istých zloženiach ako M1 až M3
+cv_m0       <- fit_resamples(wf_m0,       resamples = DF_folds, metrics = regresne_metriky)
+cv_m1_bez_u <- fit_resamples(wf_m1_bez_u, resamples = DF_folds, metrics = regresne_metriky)
+
+nazvy_h3 <- c(pred_m0       = "M0: len HDP (Kuznets)",
+              pred_m1_bez_u = "M1 bez nezamestnanosti",
+              pred_m1       = "M1: hlavný model",
+              pred_m2       = "M2: M1 + krajiny",
+              pred_m3       = "M3: M1 + krajiny + zdravotníctvo")
+
+h3 <- bind_rows(
+  pred_m0       = collect_metrics(cv_m0),
+  pred_m1_bez_u = collect_metrics(cv_m1_bez_u),
+  pred_m1       = collect_metrics(cv_m1),
+  pred_m2       = collect_metrics(cv_m2),
+  pred_m3       = collect_metrics(cv_m3),
+  .id = "model"
+) |>
+  filter(.metric == "rmse") |>
+  select(model, mean, std_err) |>
+  rename(rmse_cv = mean)
+
+h3 |>
+  mutate(model = unname(nazvy_h3[model])) |>
+  knitr::kable(digits = 3, format.args = list(decimal.mark = ","),
+               col.names = c("Model", "RMSE (CV)", "Štandardná chyba (CV)"))
+
+h3_m0       <- h3 |> filter(model == "pred_m0")
+h3_m1_bez_u <- h3 |> filter(model == "pred_m1_bez_u")
+h3_m1       <- h3 |> filter(model == "pred_m1")
+h3_m2       <- h3 |> filter(model == "pred_m2")
+h3_m3       <- h3 |> filter(model == "pred_m3")
+
+# zlepšenie je presvedčivé, ak je väčšie ako jedna štandardná chyba (prednáška 8, blok 7.2)
+h3_ok_soc   <- h3_m0$rmse_cv - h3_m1$rmse_cv > h3_m1$std_err
+h3_ok_unemp <- h3_m1_bez_u$rmse_cv - h3_m1$rmse_cv > h3_m1$std_err
+h3_ok_krajiny <- h3_m0$rmse_cv - h3_m3$rmse_cv > h3_m3$std_err   # hlavné kritérium H3: M3 oproti M0
+h3_ok_zdrav   <- h3_m2$rmse_cv - h3_m3$rmse_cv > h3_m3$std_err   # samotné výdavky na zdravotníctvo
+```
+
+**Zistenie –** $H_1$ (Kuznetsova hypotéza): v modeli bez krajín je
+koeficient pri ln(HDP) `r fmt(h_b1, 2)` (p `r fmt_p(h_p1)`) a pri
+\[ln(HDP)\]² `r fmt(h_b2, 2)` (p `r fmt_p(h_p2)`). Kuznetsova hypotéza
+predpokladá $\beta_1 > 0$ a $\beta_2 < 0$ (obrátené U).
+`r if_else(kuznets_ok, paste0("Obe podmienky sú splnené a koeficienty sú významné na hladine 5 %. Vrchol krivky vychádza pri HDP približne ", h_zlom_text, " USD (PPP) na obyvateľa (v dátach je HDP od ", gdp_min_text, " do ", gdp_max_text, " USD)."), "Podmienky nie sú súčasne splnené s významnosťou na hladine 5 %, preto Kuznetsovu hypotézu v EÚ-27 nepotvrdzujeme. To zodpovedá novšej literatúre: krajiny EÚ sú už za predpokladaným bodom zlomu a vývoj nerovnosti v nich určujú skôr hospodárska politika a mechanizmy prerozdeľovania než samotná výška príjmu (Gökmen-Demirci et al., 2026).")`
+V modeli s krajinami (zmeny v rámci krajiny v čase) je kvadratický člen
+`r fmt(h_b2_fe, 2)` (p `r fmt_p(h_p2_fe)`), tvar obráteného U sa tam
+`r if_else(kuznets_fe, "potvrdzuje", "nepotvrdzuje")`. Model bez krajín
+vysvetľuje `r fmt(100 * r2_hyp_m1, 0)` % variability Gini, s krajinami
+`r fmt(100 * r2_hyp_m2, 0)` %.
+
+Podľa znamienok koeficientov má odhadnutý vzťah v modeli bez krajín tvar
+`r kuznets_tvar`.
+`r if_else(h_b1 < 0 & h_b2 > 0, "Rovnaký tvar U zistili v krajinách EÚ Oczki et al. (2017) a v krajinách s vysokým a s vyšším stredným príjmom Gökmen-Demirci et al. (2026). Nerovnosť v najvyspelejších krajinách teda s ďalším rastom HDP opäť rastie, čo títo autori spájajú s globalizáciou, technologickými zmenami a polarizáciou miezd.", if_else(kuznets_ok, "Výsledok tak zodpovedá pôvodnej hypotéze (Kuznets, 1955) a zisteniam z prierezových dát (Ahluwalia, 1976), nie novším štúdiám pre vyspelé krajiny, ktoré našli tvar U (Oczki et al., 2017; Gökmen-Demirci et al., 2026).", "Výsledok sa líši od pôvodnej hypotézy (Kuznets, 1955) aj od tvaru U, ktorý v krajinách EÚ zistili Oczki et al. (2017)."))`
+Krajiny EÚ-27 však pokrývajú len úzky rozsah HDP na vyspelom konci, kde
+má krivka podľa Kuznetsa (1955) aj podľa výsledkov, ktoré publikoval
+Ahluwalia (1976), už klesať; vzorka preto nemôže zachytiť celý priebeh
+krivky. Hypotéza o Kuznetsovej krivke sa teda v našich dátach
+nepotvrdila. Nejde o chybu modelu, ale o legitímny výsledok. Krajiny
+EÚ-27 sú prevažne vyspelé ekonomiky, ktoré sa podľa Kuznetsa nachádzajú
+za vrcholom krivky, takže v dátach je viditeľná nanajvýš jej klesajúca
+časť. To je v súlade so zisteniami Cinganu (2014). Overenie sťažuje aj
+vysoká korelácia medzi ln(HDP) a jeho druhou mocninou, ktorá zväčšuje
+štandardné chyby koeficientov, a prísne kritérium, ktoré vyžaduje
+správne znamienko aj štatistickú významnosť oboch koeficientov naraz.
+Tvar vzťahu sa navyše líši medzi porovnaním krajín (M1) a vývojom v
+rámci krajín (M2).
+
+**Zistenie –** $H_2$ (sociálne výdavky): vyšší podiel sociálnych
+výdavkov o 1 % HDP sa pri nezmenených ostatných premenných spája s Gini
+`r smer(h_soc, "nižším", "vyšším")` o `r fmt(abs(h_soc), 2)` bodu (p
+`r fmt_p(h_p_soc)`). V modeli s krajinami, teda pri zmenách v rámci
+krajiny v čase, je koeficient `r fmt(h_soc_fe, 2)` (p
+`r fmt_p(h_p_soc_fe)`). Znamienko je pri alternatívnych mierach
+nerovnosti (riziko chudoby, S80/S20)
+`r if_else(soc_alt_zhoda, "rovnaké, výsledok teda nezávisí od zvolenej miery nerovnosti", "odlišné, výsledok teda závisí od zvolenej miery nerovnosti")`.
+Spomedzi oblastí sociálnej ochrany má najsilnejší záporný hraničný efekt
+oblasť „`r oblast_najsilnejsia$oblast`“
+(`r fmt(oblast_najsilnejsia$estimate, 2)` bodu Gini na 1 % HDP, p
+`r fmt_p(oblast_najsilnejsia$p.value)`). Oblasti sú navzájom korelované
+a dôchodky sú v Gini disponibilného príjmu zarátané ako príjem, preto
+poradie oblastí čítame opatrne. Fournier a Johansson (2016) zistili, že
+nerovnosť znižujú najmä rodinné dávky, kým dôchodkové výdavky nemajú na
+nerovnosť viditeľný vplyv;
+`r if_else(oblast_najsilnejsia$oblast == "Rodina a deti", "náš výsledok s ich zistením súhlasí.", "v našich dátach má najsilnejší efekt iná oblasť, čo môže súvisieť s odlišnou vzorkou krajín a obdobím aj s tým, že autori skúmali verejné výdavky v krajinách OECD.")`
+Celkovo
+`r if_else(soc_ok, "výsledok pri porovnaní krajín podporuje hypotézu H2 aj záver Fourniera a Johansson (2016), že väčší rozsah verejného sektora nerovnosť znižuje.", "výsledok hypotézu H2 nepodporuje.")`
+
+**Zistenie –** $H_3$ (predikčná presnosť): model len s HDP (M0) má v
+krížovej validácii RMSE `r fmt(h3_m0$rmse_cv, 3)`, model M3 s
+indikátormi krajín a výdavkami na zdravotníctvo
+`r fmt(h3_m3$rmse_cv, 3)` (štandardná chyba `r fmt(h3_m3$std_err, 3)`).
+`r if_else(h3_ok_krajiny, "Zlepšenie je väčšie ako jedna štandardná chyba, hypotézu H3 teda potvrdzujeme.", "Zlepšenie nie je väčšie ako jedna štandardná chyba, hypotézu H3 teda nepotvrdzujeme.")`
+Zlepšenie sa dá rozložiť na tri kroky. Ekonomické a sociálne ukazovatele
+bez informácie o krajine (M1: `r fmt(h3_m1$rmse_cv, 3)`)
+`r if_else(h3_ok_soc, "znižujú chybu oproti M0 o viac ako jednu štandardnú chybu", "neznižujú chybu oproti M0 o viac ako jednu štandardnú chybu")`;
+samotná nezamestnanosť (M1 bez nezamestnanosti:
+`r fmt(h3_m1_bez_u$rmse_cv, 3)`)
+`r if_else(h3_ok_unemp, "presnosť zreteľne zvyšuje", "presnosť zreteľne nezvyšuje")`.
+Rozhodujúci je druhý krok, pridanie indikátorov krajín (M2:
+`r fmt(h3_m2$rmse_cv, 3)`), teda informácia o tom, o ktorú krajinu ide.
+Výdavky na zdravotníctvo (M3)
+`r if_else(h3_ok_zdrav, "pridávajú ďalšie zreteľné zlepšenie.", "k nej zreteľné zlepšenie nepridávajú (rozdiel M2 a M3 je menší ako jedna štandardná chyba).")`
+Gökmen-Demirci et al. (2026) zistili, že samotné HDP na obyvateľa
+vysvetľuje nerovnosť slabšie ako širší ukazovateľ rozvoja a že vývoj
+nerovnosti určujú najmä domáce inštitúcie;
+`r if_else(h3_ok_krajiny, "náš výsledok, v ktorom presnosť stojí hlavne na informácii o krajine, tomuto zisteniu zodpovedá.", "v našich dátach sa takýto prínos pri predikcii nepreukázal, čo môže súvisieť aj s malou variabilitou Giniho indexu, na ktorú upozorňuje Ahluwalia (1976).")`
+
+```{r}
+#| label: ulozenie_hypotez
+#| code-summary: "Uloženie výsledkov hypotéz pre dashboard"
+
+# kľúčové výsledky hypotéz pre textovú kartu dashboardu
+snimka_hypotezy <- list(
+  kuznets_ok = kuznets_ok, h_b2 = h_b2, h_p2 = h_p2,
+  soc_ok = soc_ok, soc_fe_ok = soc_fe_ok, h_soc = h_soc, h_soc_fe = h_soc_fe,
+  oblast_najsilnejsia = oblast_najsilnejsia$oblast,
+  h3_ok_soc = h3_ok_soc, h3_ok_krajiny = h3_ok_krajiny, kuznets_tvar = kuznets_tvar
+)
+saveRDS(snimka_hypotezy, file.path("data", "hypotezy.rds"))
+```
+
+# Interpretácia a odporúčanie
+
+```{r}
+#| label: zavery_podklady
+#| code-summary: "Podklady pre interpretáciu, odporúčanie a dashboard"
+
+# 95 % intervaly spoľahlivosti pre efekt sociálnych výdavkov
+ci_soc    <- tidy(hyp_m1, conf.int = TRUE) |> filter(term == "social_exp")   # MIMO PREDNÁŠOK: tidy(conf.int = TRUE) – interval spoľahlivosti
+ci_soc_fe <- tidy(hyp_m2, conf.int = TRUE) |> filter(term == "social_exp")   # model s krajinami
+
+# text o Kuznetsovej krivke pre dashboard
+kuznets_text <- paste0(if_else(kuznets_ok, "potvrdila", "nepotvrdila"),
+                       "; odhadnutý tvar je ", kuznets_tvar)
+
+# porovnanie na testovacej vzorke: finálny model a naivný priemer (test použitý raz)
+test_porovnanie <- metriky_test |> mutate(model = unname(nazvy_modelov[model]))
+zlepsenie_test  <- 100 * (1 - test_m3$rmse / test_priemer$rmse)   # zníženie RMSE oproti priemeru (%)
+
+# Slovensko v poslednom roku (z tabuľky uloženej pre dashboard)
+tab_sk       <- snimka_tabulky$krajiny |> filter(country == "Slovakia")
+poradie_text <- paste0(snimka_tabulky$poradie_sk, ". miesto")
+eu_soc       <- mean(snimka_tabulky$krajiny$social_exp)   # priemer EÚ-27, % HDP
+
+# dôvody odporúčania (texty sa riadia výsledkami)
+odporucanie_objem <- if_else(
+  soc_fe_ok,
+  paste0("v modeli s krajinami súvisí zvýšenie sociálnych výdavkov o 1 p. b. HDP so zmenou Giniho indexu o ",
+         fmt(ci_soc_fe$estimate, 2), " bodu (95 % interval ", fmt(ci_soc_fe$conf.low, 2), " až ",
+         fmt(ci_soc_fe$conf.high, 2), ")"),
+  paste0("v modeli s krajinami nie je efekt zmeny sociálnych výdavkov v čase štatisticky významný (",
+         fmt(ci_soc_fe$estimate, 2), " bodu na 1 p. b. HDP, 95 % interval ", fmt(ci_soc_fe$conf.low, 2),
+         " až ", fmt(ci_soc_fe$conf.high, 2), "), samotné zvýšenie objemu výdavkov teda nerovnosť spoľahlivo neznižuje"))
+
+odporucanie_struktura <- if_else(
+  oblast_najsilnejsia$estimate < 0,
+  paste0("Spomedzi oblastí sociálnej ochrany má najsilnejší záporný vzťah k nerovnosti oblasť „",
+         oblast_najsilnejsia$oblast, "“ (", fmt(oblast_najsilnejsia$estimate, 2), " bodu na 1 % HDP)."),
+  "Žiadna oblasť sociálnej ochrany nemá záporný vzťah k nerovnosti.")
+```
+
+## Odpoveď na hlavnú otázku
+
+Hlavná otázka mala dve časti: aký je vzťah ekonomickej vyspelosti a
+sociálnych výdavkov k príjmovej nerovnosti a ako presne vieme Gini
+predpovedať.
+
+**Vzťahy.** V krajinách EÚ-27 v rokoch 2010–2024
+`r if_else(kuznets_ok, "sa tvar Kuznetsovej krivky (obrátené U) potvrdil", "sa tvar Kuznetsovej krivky (obrátené U) nepotvrdil")`;
+odhadnutý tvar vzťahu je `r kuznets_tvar`. Vyššie sociálne výdavky sa
+pri porovnaní krajín spájajú s `r smer(h_soc, "nižšou", "vyššou")`
+nerovnosťou (`r fmt(abs(h_soc), 2)` bodu Giniho indexu na 1 % HDP). Pri
+zmenách v rámci jednej krajiny v čase je efekt
+`r if_else(soc_fe_ok, "tiež záporný a štatisticky významný", "slabší alebo štatisticky nevýznamný")`
+(`r fmt(h_soc_fe, 2)` bodu). Rozdiel medzi týmito číslami znamená, že
+krajiny s vysokými výdavkami majú nízku nerovnosť dlhodobo (vďaka
+inštitúciám, daňovému systému a trhu práce), ale zvýšenie výdavkov v
+jednom roku Giniho index
+`r if_else(soc_fe_ok, "znižuje menej, než by naznačovalo porovnanie krajín", "rýchlo nezníži")`.
+Samotná príslušnosť ku krajine vysvetľuje `r fmt(100 * podiel_medzi, 0)`
+% variability Giniho indexu, viac ako všetky ekonomické premenné spolu
+(M1 na celej vzorke: `r fmt(100 * r2_hyp_m1, 0)` %). Tento výsledok
+zodpovedá záveru Gökmen-Demirci et al. (2026), že vývoj nerovnosti
+určujú najmä domáce inštitúcie, hospodárska politika a mechanizmy
+prerozdeľovania, nie samotná výška príjmu.
+
+**Predikcia.** Finálny model vybraný krížovou validáciou
+(„`r nazvy_modelov[najlepsi_cv$model]`“) sa na rokoch 2022–2024 mýli
+typicky o `r fmt(test_m3$rmse, 2)` bodu Giniho indexu, naivný priemer z
+tréningu o `r fmt(test_priemer$rmse, 2)` bodu. V krížovej validácii má
+model bez informácie o krajine (M1) RMSE `r fmt(cv_rmse_m1$mean, 2)` a
+model s krajinami (M2) `r fmt(cv_rmse_m2$mean, 2)`. Presnosť predikcie
+teda stojí hlavne na tom, že model pozná typickú úroveň nerovnosti v
+každej krajine;
+`r if_else(cv_rmse_m2$mean - cv_rmse_m3$mean > cv_rmse_m2$std_err, "výdavky na zdravotníctvo (M3) k nej pridávajú malé, ale zreteľné zlepšenie.", "výdavky na zdravotníctvo (M3) k nej v krížovej validácii zreteľne nepridávajú.")`
+
+## Prehľad overenia hypotéz
+
+```{r}
+#| label: overenie_hypotez
+#| code-summary: "Tabuľka overenia hypotéz"
+
+# výsledok každej hypotézy a dôkaz z modelov (tabuľka sa ukladá aj pre dashboard)
+overenie <- tibble(
+  hypoteza = c("H1: Kuznetsova krivka (obrátené U)",
+               "H2: vyššie sociálne výdavky, nižšia nerovnosť",
+               "H3: faktory krajiny a výdavky na zdravotníctvo zlepšujú predikciu"),
+  vysledok = c(if_else(kuznets_ok, "potvrdená", "nepotvrdená"),
+               if_else(soc_ok, "potvrdená", "nepotvrdená"),
+               if_else(h3_ok_krajiny, "potvrdená", "nepotvrdená")),
+  dokaz = c(paste0("β1 = ", fmt(h_b1, 2), " (p ", fmt_p(h_p1), "), β2 = ", fmt(h_b2, 2),
+                   " (p ", fmt_p(h_p2), "); tvar: ", kuznets_tvar),
+            paste0(fmt(h_soc, 2), " bodu na 1 % HDP (p ", fmt_p(h_p_soc), "); v modeli s krajinami ",
+                   fmt(h_soc_fe, 2), " (p ", fmt_p(h_p_soc_fe), ")"),
+            paste0("RMSE v krížovej validácii: M0 ", fmt(h3_m0$rmse_cv, 3), ", M1 ", fmt(h3_m1$rmse_cv, 3),
+                   ", M2 ", fmt(h3_m2$rmse_cv, 3), ", M3 ", fmt(h3_m3$rmse_cv, 3),
+                   " (štandardná chyba M3 ", fmt(h3_m3$std_err, 3), ")")))
+
+overenie |>
+  knitr::kable(col.names = c("Hypotéza", "Výsledok", "Dôkaz"))
+```
+
+$H_1$ a $H_2$ hodnotíme v modeli bez krajín na hladine významnosti 5 %,
+$H_3$ podľa toho, či je rozdiel RMSE modelov M0 a M3 v krížovej
+validácii väčší ako jedna štandardná chyba. Pri $H_2$ uvádzame v stĺpci
+Dôkaz aj koeficient z modelu s krajinami, ktorý opisuje zmeny v rámci
+krajiny v čase.
+
+## Prognostická schopnosť
+
+- **Laťka:** naivný priemer z tréningu sa na rokoch 2022–2024 mýli o
+  `r fmt(test_priemer$rmse, 2)` bodu.
+- **Finálny model** („`r nazvy_modelov[najlepsi_cv$model]`“) má na teste
+  RMSE `r fmt(test_m3$rmse, 2)`, je teda
+  `r if_else(test_m3$rmse < test_priemer$rmse, "lepší ako priemer", "horší ako priemer")`.
+  Na teste sme vyhodnotili len tento jeden model.
+- **Porovnanie modelov (krížová validácia):** model bez krajín M1 má
+  RMSE `r fmt(cv_rmse_m1$mean, 2)`, modely s krajinami
+  `r fmt(cv_rmse_m2$mean, 2)` (M2) a `r fmt(cv_rmse_m3$mean, 2)` (M3).
+  Ekonomické premenné bez informácie o krajine odhadnú úroveň nerovnosti
+  len hrubo; informácia o krajine je pre predikciu rozhodujúca, čo
+  zodpovedá Záverom z EDA (body 1 a 2).
+- **Výdavky na zdravotníctvo a regularizácia:** výdavky na zdravotníctvo
+  `r if_else(cv_rmse_m2$mean - cv_rmse_m3$mean > cv_rmse_m2$std_err, "znížili chybu o viac ako jednu štandardnú chybu", "chybu merateľne neznížili (rozdiel M2 a M3 je menší ako jedna štandardná chyba)")`;
+  ridge
+  `r if_else(abs(cv_m3_ols$mean - cv_ridge$mean) < cv_m3_ols$std_err, "predikciu presvedčivo nezmenil (rozdiel od obyčajnej regresie M3 je menší ako jedna štandardná chyba)", if_else(cv_ridge$mean < cv_m3_ols$mean, "predikciu zlepšil o viac ako jednu štandardnú chybu", "predikciu zhoršil o viac ako jednu štandardnú chybu"))`.
+- Chyby sú zmerané na `r nrow(DF_test)` pozorovaniach z rokov 2022–2024,
+  ktoré ovplyvnila energetická kríza a vysoká inflácia; pri inom vývoji
+  môže byť chyba vyššia.
+
+## Obmedzenia analýzy
+
+- **Malý panel a závislé pozorovania:** 27 krajín × 15 rokov; tá istá
+  krajina v susedných rokoch nie je nezávislé pozorovanie, preto sú
+  p-hodnoty a štandardné chyby skôr optimistické a krížová validácia s
+  náhodnými zloženiami podhodnocuje chybu.
+- **Korelácia nie je príčinnosť:** koeficienty opisujú súvislosť pri
+  nezmenených ostatných premenných; vyššie výdavky môžu byť aj reakciou
+  na vyššiu nerovnosť (obrátená kauzalita).
+- **Úzky rozsah HDP:** všetky krajiny EÚ sú vyspelé, takže vzorka
+  zachytáva len pravú časť Kuznetsovej krivky; obrátené U sa na nej
+  ťažko overuje.
+- **Metodika Gini a dôchodky:** v Gini disponibilného príjmu sú dôchodky
+  zarátané v príjme, preto efekt najväčšej oblasti výdavkov (staroba)
+  nie je čistým efektom redistribúcie.
+- **Doplnené hodnoty a krátky test:** výdavky na zdravotníctvo za rok
+  2024 sú doplnené poslednou známou hodnotou a test tvorí len 81
+  pozorovaní z obdobia energetickej krízy a vysokej inflácie.
+- **Vynechané premenné:** demografia (starnutie), daňová progresivita,
+  sila odborov či podiel neformálnej ekonomiky v modeli nie sú.
+- **Hypotézy na celej vzorke:** regresie pre $H_0^1$ a $H_0^2$ sú
+  odhadnuté aj na testovacích rokoch. Na vysvetlenie je to v poriadku,
+  predikčnú chybu však hlásime len z krížovej validácie a z jediného
+  použitia testu na finálny model M3.
+- **Jednoduchý naivný základ:** modely porovnávame s priemerom z
+  tréningu. Gini je v čase veľmi perzistentný (EDA, bod 2), takže
+  náročnejší základ, napr. posledná známa hodnota krajiny, by sa
+  prekonával ťažšie; zlepšenie oproti priemeru preto nadhodnocuje prínos
+  modelu pre krátkodobú prognózu.
+
+## Zhrnutie pre ministerstvo
+
+*Giniho index meria príjmovú nerovnosť na stupnici od 0 (všetci majú
+rovnaký príjem) po 100 (celý príjem má jedna osoba). Podrobnosti a
+neistotu odhadov uvádzajú ďalšie podkapitoly.*
+
+- **Postavenie Slovenska.** V roku `r snimka_tabulky$rok` malo Slovensko
+  Giniho index `r fmt(tab_sk$gini_index, 1)`, čo je `r poradie_text` z
+  `r snimka_tabulky$kpi$pocet_krajin` krajín EÚ (1. miesto znamená
+  najnižšiu nerovnosť; priemer EÚ-27
+  `r fmt(snimka_tabulky$kpi$priemer_gini, 1)`). Na sociálnu ochranu
+  vynakladalo `r fmt(tab_sk$social_exp, 1)` % HDP (priemer EÚ-27
+  `r fmt(eu_soc, 1)` %).
+- **Hospodársky rast sám nerovnosť neznižuje.**
+  `r if_else(kuznets_ok, "V krajinách EÚ sa potvrdilo, že pri vyššej úrovni HDP na obyvateľa je nerovnosť nižšia. Rozdiely medzi krajinami však samotné HDP vysvetľuje len čiastočne.", "V krajinách EÚ sa nepotvrdilo, že by nerovnosť s rastom HDP na obyvateľa spoľahlivo klesala. Pri znižovaní nerovnosti sa preto nemožno spoliehať len na hospodársky rast.")`
+- **Sociálne výdavky.** Krajiny, ktoré vynakladajú na sociálnu ochranu o
+  1 % HDP viac, majú v priemere Giniho index
+  `r smer(h_soc, "nižší", "vyšší")` o `r fmt(abs(h_soc), 2)` bodu.
+  `r if_else(soc_fe_ok, paste0("Aj keď sa výdavky zvýšia v rámci jednej krajiny, nerovnosť je potom nižšia, hoci len o ", fmt(abs(h_soc_fe), 2), " bodu."), "Keď sa však výdavky zvýšia v rámci jednej krajiny, zmena nerovnosti nie je preukázateľná. Rozhoduje teda skôr to, na čo a komu sú peniaze určené, než ich celkový objem.")`
+  `r if_else(oblast_najsilnejsia$estimate < 0, paste0("Najsilnejší vzťah k nižšej nerovnosti majú výdavky na oblasť „", oblast_najsilnejsia$oblast, "“."), "")`
+- **Prognóza.** Model vie odhadnúť Giniho index na jeden až tri roky
+  dopredu s typickou chybou `r fmt(test_m3$rmse, 1)` bodu (jednoduchý
+  priemer bez modelu sa mýli o `r fmt(test_priemer$rmse, 1)` bodu).
+  Presnosť stojí najmä na tom, že model pozná obvyklú úroveň nerovnosti
+  v každej krajine; náhle zmeny nepredpovie.
+- **Hlavné odporúčanie.**
+  `r if_else(soc_fe_ok, "Nekrátiť sociálne výdavky bez posúdenia dopadu na nerovnosť a pri každom opatrení sledovať, o koľko sociálne transfery nerovnosť skutočne znižujú.", "Neposudzovať sociálnu politiku podľa celkového objemu výdavkov, ale podľa toho, o koľko sociálne transfery nerovnosť skutočne znižujú, a zameriavať ich na oblasti s najväčším účinkom.")`
+- **Obmedzenie.** Výsledky opisujú súvislosti medzi krajinami a rokmi,
+  nie overený účinok konkrétneho opatrenia. Na posúdenie konkrétnej
+  zmeny dávok sú potrebné ďalšie nástroje (pozri odporúčania nižšie).
+
+**Čo tieto výsledky znamenajú pre Slovensko?**
+
+Slovensko malo v roku `r snimka_tabulky$rok` Giniho index
+`r fmt(tab_sk$gini_index, 1)` (`r poradie_text` z
+`r snimka_tabulky$kpi$pocet_krajin` krajín, priemer EÚ-27
+`r fmt(snimka_tabulky$kpi$priemer_gini, 1)`) pri sociálnych výdavkoch
+`r fmt(tab_sk$social_exp, 1)` % HDP (priemer EÚ-27 `r fmt(eu_soc, 1)`
+%). Sociálne transfery znížili Giniho index Slovenska o
+`r fmt(tab_sk$redistribucia, 1)` bodu, čo je
+`r if_else(tab_sk$redistribucia < snimka_tabulky$kpi$priemer_redistribucia, "menej", "viac")`
+ako priemer EÚ-27 (`r fmt(snimka_tabulky$kpi$priemer_redistribucia, 1)`
+bodu). Nízka nerovnosť na Slovensku teda
+`r if_else(tab_sk$redistribucia < snimka_tabulky$kpi$priemer_redistribucia, "vychádza vo väčšej miere z rozdelenia príjmov pred transfermi (napr. z mzdovej štruktúry) než z rozsahu prerozdeľovania", "vychádza do veľkej miery aj z prerozdeľovania prostredníctvom sociálnych transferov")`.
+
+`r if_else(soc_fe_ok, paste0("Podľa modelu s krajinami by sa pokles sociálnych výdavkov o 1 p. b. HDP spájal so zvýšením Giniho indexu Slovenska z ", fmt(tab_sk$gini_index, 1), " približne na ", fmt(tab_sk$gini_index - ci_soc_fe$estimate, 1), " bodu (95 % interval efektu ", fmt(ci_soc_fe$conf.low, 2), " až ", fmt(ci_soc_fe$conf.high, 2), " bodu). Ide o súvislosť zistenú v minulých dátach, nie o presnú predpoveď dopadu konkrétneho opatrenia."), paste0("Model s krajinami nenašiel štatisticky významnú súvislosť medzi zmenou sociálnych výdavkov a zmenou Giniho indexu v rámci krajiny (", fmt(ci_soc_fe$estimate, 2), " bodu na 1 p. b. HDP, 95 % interval ", fmt(ci_soc_fe$conf.low, 2), " až ", fmt(ci_soc_fe$conf.high, 2), "). Z našich dát preto nevieme spoľahlivo vyčísliť, ako by sa zmena celkového objemu výdavkov prejavila na nerovnosti na Slovensku."))`
+
+## Odporúčanie pre ministerstvo
+
+Odporúčania vychádzajú z výsledkov tejto analýzy a sú formulované pre
+Ministerstvo práce, sociálnych vecí a rodiny SR.
+
+1.  **Sledovať redistribučný efekt, nielen objem výdavkov.** Ako
+    pravidelný ukazovateľ odporúčame rozdiel Giniho indexu pred
+    sociálnymi transfermi a po nich, ktorý Eurostat zverejňuje každý rok
+    (datasety `ilc_di12c` a `ilc_di12`). Redistribučný efekt súvisí so
+    sociálnymi výdavkami
+    `r if (abs(kor_red) > abs(kor_soc)) "silnejšie" else "slabšie"` (r =
+    `r fmt(kor_red, 2)`) ako samotný Giniho index po transferoch (r =
+    `r fmt(kor_soc, 2)`), a preto lepšie ukazuje, čo sociálna politika
+    skutočne dosahuje.
+2.  **Posudzovať dopad rozpočtových zmien na nerovnosť.**
+    `r if_else(soc_fe_ok, "Pri príprave rozpočtu a pri konsolidačných opatreniach nekrátiť sociálne výdavky bez posúdenia ich dopadu na nerovnosť, pretože pokles výdavkov sa v našich dátach spája s vyššou nerovnosťou aj v rámci tej istej krajiny.", "Samotné zvýšenie celkového objemu sociálnych výdavkov sa v našich dátach s nižšou nerovnosťou v rámci krajiny spoľahlivo nespája. Pri rozpočtových rozhodnutiach preto odporúčame posudzovať dopad konkrétnych dávok, nie celkový objem.")`
+3.  **Zameriavať výdavky na oblasti s najväčším účinkom.**
+    `r if_else(oblast_najsilnejsia$estimate < 0, paste0("Najsilnejší vzťah k nižšej nerovnosti má v našich dátach oblasť „", oblast_najsilnejsia$oblast, "“ (", fmt(oblast_najsilnejsia$estimate, 2), " bodu Giniho indexu na 1 % HDP)."), "Žiadna oblasť sociálnej ochrany nemá v našich dátach záporný vzťah k nerovnosti.")`
+    `r if_else(oblast_najsilnejsia$oblast == "Rodina a deti", "Tento výsledok sa zhoduje so zistením Fourniera a Johansson (2016), že nerovnosť znižujú najmä rodinné dávky.", "Fournier a Johansson (2016) zistili, že nerovnosť znižujú najmä rodinné dávky; pri návrhu opatrení odporúčame zohľadniť oba výsledky.")`
+    Oblasti sú navzájom prepojené, preto toto poradie berieme ako
+    orientačné.
+4.  **Nespoliehať sa na hospodársky rast.**
+    `r if_else(kuznets_ok, "Vyššie HDP sa síce spája s nižšou nerovnosťou, rozdiely medzi krajinami však vysvetľuje len čiastočne; rast preto nenahrádza cielenú sociálnu politiku.", "Krajiny EÚ sú za bodom, od ktorého by mala nerovnosť s rastom HDP podľa Kuznetsa klesať, a v našich dátach sa to nepotvrdilo. Rast HDP preto nenahrádza cielenú sociálnu politiku.")`
+5.  **Prognózu používať ako orientačnú referenciu.** Model s indikátormi
+    krajín odhadne Giniho index na jeden až tri roky dopredu s typickou
+    chybou približne `r fmt(test_m3$rmse, 1)` bodu. Je vhodný ako
+    referencia pre vývoj bez zásadných zmien politiky, nie na hodnotenie
+    účinku konkrétnych opatrení ani na odhalenie náhlych zmien. Model
+    odporúčame raz ročne prepočítať po zverejnení nových údajov EU-SILC.
+6.  **Účinok konkrétnych opatrení overiť mikrosimuláciou.** Naša analýza
+    opisuje súvislosti na úrovni krajín. Na odhad dopadu konkrétnej
+    zmeny dávok alebo daní na domácnosti sú vhodnejšie mikrosimulačné
+    modely daňovo-dávkového systému (napríklad EUROMOD).
+
+## Uloženie záverov pre dashboard
+
+```{r}
+#| label: zaver_ulozenie
+#| code-summary: "Uloženie záverov pre dashboard"
+
+# záverečná snímka: čísla a texty, ktoré dashboard len zobrazí (nepočíta nič odznova)
+snimka_zavery <- list(
+  soc_fe         = ci_soc_fe |> select(estimate, conf.low, conf.high, p.value),   # efekt +1 p. b. HDP (model s krajinami)
+  soc_m1         = ci_soc    |> select(estimate, conf.low, conf.high, p.value),   # efekt v modeli bez krajín
+  soc_fe_ok      = soc_fe_ok,
+  kuznets_ok     = kuznets_ok,
+  kuznets_fe     = kuznets_fe,
+  kuznets_text   = kuznets_text,
+  struktura      = koef_struktura |> select(oblast, estimate, std.error, p.value),   # hraničné efekty oblastí
+  test_porovnanie = test_porovnanie,            # RMSE a MAE na teste: finálny model a naivný priemer
+  zlepsenie_test = zlepsenie_test,              # zníženie RMSE oproti naivnému priemeru (%)
+  overenie       = overenie,                    # tabuľka hypotéz
+  odporucanie    = paste0("**", if_else(soc_fe_ok,
+                                        "Nekrátiť sociálne výdavky bez posúdenia dopadu na nerovnosť.",
+                                        "Hodnotiť sociálnu politiku aj podľa redistribučného efektu, nielen podľa objemu výdavkov."),
+                          "** Dôvod: ", odporucanie_objem, ". ", odporucanie_struktura),
+  datum_snimky   = Sys.Date())
+saveRDS(snimka_zavery, file.path("data", "zavery_vysledky.rds"))
+
+```
+
+# Literatúra
+
+Ahluwalia, M. S. (1976). Inequality, poverty and development. *Journal
+of Development Economics*, 3(4), 307–342.
+
+Cingano, F. (2014). *Trends in Income Inequality and its Impact on
+Economic Growth*. OECD Social, Employment and Migration Working Papers,
+No. 163. Paris: OECD Publishing.
+<https://doi.org/10.1787/5jxrjncwxv6j-en>
+
+Fournier, J.-M., & Johansson, Å. (2016). *The Effect of the Size and the
+Mix of Public Spending on Growth and Inequality*. OECD Economics
+Department Working Papers, No. 1344. Paris: OECD Publishing.
+
+Gökmen-Demirci, D., Kandemir, O., & Tütüncü, A. (2026). Revisiting the
+Kuznets Hypothesis: The Role of HDI and GDP in High and Upper-Middle
+Income Countries (1990–2018) Using Panel Data. *Sosyoekonomi*, 34(67),
+403–426. <https://doi.org/10.17233/sosyoekonomi.2026.01.17>
+
+Kuznets, S. (1955). Economic Growth and Income Inequality. *The American
+Economic Review*, 45(1), 1–28.
+
+Oczki, J., Muszyńska, J., & Wędrowska, E. (2017). Kuznets Hypothesis of
+Income Inequality: Empirical Evidence from EU. In *Hradec Economic Days
+2017*, 7(1), 643–651. Hradec Králové: University of Hradec Králové.
+
+Zdroje dát: Eurostat (balík `eurostat`), World Bank – World Development
+Indicators (balík `wbwdi`).
+
+# Rozdelenie práce
+
+Počty commitov vychádzajú z histórie repozitára (kapitola Git nižšie).
+
++-----------------+----------------+----------------+----------------+
+| Člen            | Vedie časti    | Podieľa sa na  | Commity        |
+|                 |                |                | (počet)        |
++=================+================+================+================+
+| Nella Beňušková | Teoretické     | Teoretické     | 15             |
+| (GitHub:        | východiská,    | spracovanie    |                |
+| nenkybenky)     |                | zvolenej témy, |                |
+|                 | Dáta z API a   | spracovanie a  |                |
+|                 | ich upratanie, | úprava dát,    |                |
+|                 |                | modely a       |                |
+|                 | Modely a       | predikcia,     |                |
+|                 | predikcia      | dashboard,     |                |
+|                 |                | finálna úprava |                |
++-----------------+----------------+----------------+----------------+
+| Katarína        | Úvod,          | Téma, osnova   | 9 (z toho 1    |
+| Mitterová       |                | projektu -     | zlučovací)     |
+| (GitHub:        | Nezvyčajné     | kostra, dáta z |                |
+| mitterkatarina) | hodnoty,       | API, modely a  |                |
+|                 |                | predikcia,     |                |
+|                 | Prieskumná     | dashboard,     |                |
+|                 | analýza dát    | finálna úprava |                |
+|                 | EDA,           |                |                |
+|                 |                |                |                |
+|                 | Interpretácia  |                |                |
+|                 | a odporúčanie, |                |                |
+|                 |                |                |                |
+|                 | Dashboard      |                |                |
++-----------------+----------------+----------------+----------------+
+
+# Git
+
+Projekt vedieme v súkromnom repozitári na GitHube. Nižšie je výstup
+príkazu `git log --oneline` (od najnovšieho commitu po prvý), vložený
+ako text a nespúšťaný. Obsahuje 24 commitov, z toho 15 od Nelly
+Beňuškovej a 9 od Kataríny Mitterovej.
+
+```         
+7e38e80 final3
+9e7c2d7 final3
+1081fd5 final2
+be11e61 final
+a75bbdc Interpretácie výsledkov + Dashboard
+145ea1a dash freidnly
+02dfb79 render friendly
+4efd8dc dash3
+94d4d4c dashboard
+23eca15 dashboard base
+a48b0c8 úpravy
+4df32e6 changes
+323f8d4 update
+ad44a2c Merge branch 'main' of https://github.com/mitterkatarina/DSE_v_R_projekt
+1e25303 Nezvyčajné hodnoty + EDA
+1447a79 kniznicka
+5522ad5 prva cast
+94c694c moja polka
+6cd6723 komit mesidz
+5baa522 lol
+ae7d330 s.k.a.p.
+7543c0e kostra projektu
+bcaa397 Add files via upload
+ff677f2 Initial commit
+```
